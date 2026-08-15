@@ -5,6 +5,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.DataProtection;
 using CentroEducativo.Identity.Api.Infrastructure.Security;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using CentroEducativo.Identity.Api.Application.Abstractions.Identity;
+using CentroEducativo.Identity.Api.Infrastructure.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -90,11 +92,19 @@ builder.Services.Replace(
         IPasswordHasher<ApplicationUser>,
         Argon2PasswordHasher>());
 
-
+builder.Services.AddScoped<IIdentitySeeder, IdentitySeeder>();
 
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
+
+await using (var scope = app.Services.CreateAsyncScope())
+{
+    var identitySeeder =
+        scope.ServiceProvider.GetRequiredService<IIdentitySeeder>();
+
+    await identitySeeder.SeedAsync();
+}
 
 if (app.Environment.IsDevelopment())
 {
