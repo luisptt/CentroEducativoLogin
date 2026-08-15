@@ -14,31 +14,21 @@ public sealed class ApplicationDbContext
     {
     }
 
+    public DbSet<UserDocument> UserDocuments =>
+        Set<UserDocument>();
+
+    public DbSet<RefreshToken> RefreshTokens =>
+        Set<RefreshToken>();
+
+    public DbSet<AuditOutboxMessage> AuditOutboxMessages =>
+        Set<AuditOutboxMessage>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
 
-        builder.Entity<ApplicationUser>(entity =>
-        {
-            entity.ToTable("Usuarios");
-
-            entity.Property(user => user.Nombres)
-                .HasMaxLength(100)
-                .IsRequired();
-
-            entity.Property(user => user.Apellidos)
-                .HasMaxLength(100)
-                .IsRequired();
-
-            entity.Property(user => user.PhoneNumber)
-                .HasMaxLength(30);
-
-            entity.Property(user => user.Activo)
-                .HasDefaultValue(true);
-
-            entity.Property(user => user.CreadoEnUtc)
-                .IsRequired();
-        });
+        builder.ApplyConfigurationsFromAssembly(
+            typeof(ApplicationDbContext).Assembly);
 
         builder.Entity<IdentityRole<Guid>>()
             .ToTable("Roles");

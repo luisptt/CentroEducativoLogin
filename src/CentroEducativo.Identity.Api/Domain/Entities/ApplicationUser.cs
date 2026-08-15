@@ -10,7 +10,14 @@ public sealed class ApplicationUser : IdentityUser<Guid>
 
     public bool Activo { get; set; } = true;
 
-    public DateTimeOffset CreadoEnUtc { get; set; } = DateTimeOffset.UtcNow;
+    public DateTimeOffset CreadoEnUtc { get; set; } =
+        DateTimeOffset.UtcNow;
 
     public DateTimeOffset? ActualizadoEnUtc { get; set; }
+
+    public ICollection<UserDocument> Documents { get; set; } =
+        new List<UserDocument>();
+
+    public ICollection<RefreshToken> RefreshTokens { get; set; } =
+        new List<RefreshToken>();
 }
