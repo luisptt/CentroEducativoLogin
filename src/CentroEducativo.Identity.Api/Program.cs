@@ -1,15 +1,101 @@
+using CentroEducativo.Identity.Api.Domain.Entities;
+using CentroEducativo.Identity.Api.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.DataProtection;
+using CentroEducativo.Identity.Api.Infrastructure.Security;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+var sqlConnectionString =
+    builder.Configuration.GetConnectionString("SqlServer")
+    ?? throw new InvalidOperationException(
+        "No se encontró la conexión SQL Server en User Secrets.");
 
 builder.Services.AddControllers();
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+builder.Services.AddSingleton<TimeProvider>(TimeProvider.System);
+
+builder.Services
+    .AddDataProtection()
+    .SetApplicationName("CentroEducativo.Identity.Api");
+
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+{
+    options.UseSqlServer(
+        sqlConnectionString,
+        sqlOptions =>
+        {
+            sqlOptions.EnableRetryOnFailure(
+                maxRetryCount: 3,
+                maxRetryDelay: TimeSpan.FromSeconds(5),
+                errorNumbersToAdd: null);
+        });
+});
+
+builder.Services
+    .AddIdentityCore<ApplicationUser>(options =>
+    {
+        options.Password.RequiredLength = 12;
+        options.Password.RequiredUniqueChars = 4;
+        options.Password.RequireDigit = true;
+        options.Password.RequireLowercase = true;
+        options.Password.RequireUppercase = true;
+        options.Password.RequireNonAlphanumeric = true;
+
+        options.Lockout.AllowedForNewUsers = true;
+        options.Lockout.MaxFailedAccessAttempts = 5;
+        options.Lockout.DefaultLockoutTimeSpan =
+            TimeSpan.FromMinutes(15);
+
+        options.User.RequireUniqueEmail = false;
+        options.User.AllowedUserNameCharacters =
+            "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._";
+    })
+    .AddRoles<IdentityRole<Guid>>()
+    .AddEntityFrameworkStores<ApplicationDbContext>()
+    .AddSignInManager()
+    .AddDefaultTokenProviders();
+
+builder.Services
+    .AddOptions<Argon2PasswordHasherOptions>()
+    .Validate(
+        options =>
+            options.MemorySizeKiB >= 19 * 1024 &&
+            options.MemorySizeKiB <= 256 * 1024,
+        "La memoria configurada para Argon2id no es válida.")
+    .Validate(
+        options =>
+            options.Iterations is >= 2 and <= 10,
+        "Las iteraciones configuradas para Argon2id no son válidas.")
+    .Validate(
+        options =>
+            options.DegreeOfParallelism is >= 1 and <= 16,
+        "El paralelismo configurado para Argon2id no es válido.")
+    .Validate(
+        options =>
+            options.SaltSize is >= 16 and <= 64,
+        "El tamaño del salt no es válido.")
+    .Validate(
+        options =>
+            options.HashSize is >= 32 and <= 64,
+        "El tamaño del hash no es válido.")
+    .ValidateOnStart();
+
+builder.Services.Replace(
+    ServiceDescriptor.Scoped<
+        IPasswordHasher<ApplicationUser>,
+        Argon2PasswordHasher>());
+
+
+
+builder.Services.AddAuthorization();
+
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -17,7 +103,6 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-
 app.UseAuthorization();
 
 app.MapControllers();

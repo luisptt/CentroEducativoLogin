@@ -9,6 +9,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CentroEducativo.Identity.Ap
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CentroEducativo.Audit.Worker", "src\CentroEducativo.Audit.Worker\CentroEducativo.Audit.Worker.csproj", "{072463E1-EB2E-46D3-9438-37A32D18BEAA}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{295204C4-FB69-426D-AEF0-53F8280FCA68}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CentroEducativo.Identity.Api.Tests", "tests\CentroEducativo.Identity.Api.Tests\CentroEducativo.Identity.Api.Tests.csproj", "{C2974174-F108-4C57-AEDB-09B5621F375B}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -26,9 +30,14 @@ Global
 		{072463E1-EB2E-46D3-9438-37A32D18BEAA}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{072463E1-EB2E-46D3-9438-37A32D18BEAA}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{072463E1-EB2E-46D3-9438-37A32D18BEAA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C2974174-F108-4C57-AEDB-09B5621F375B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C2974174-F108-4C57-AEDB-09B5621F375B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C2974174-F108-4C57-AEDB-09B5621F375B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C2974174-F108-4C57-AEDB-09B5621F375B}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{DCC0DFF2-E6C6-406B-A1B1-DAEACBB91233} = {4AAC7DAC-4E49-43F8-8F4C-980E71111389}
 		{072463E1-EB2E-46D3-9438-37A32D18BEAA} = {4AAC7DAC-4E49-43F8-8F4C-980E71111389}
+		{C2974174-F108-4C57-AEDB-09B5621F375B} = {295204C4-FB69-426D-AEF0-53F8280FCA68}
 	EndGlobalSection
 EndGlobal
