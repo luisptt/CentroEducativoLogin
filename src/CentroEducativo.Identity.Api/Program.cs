@@ -11,6 +11,8 @@ using CentroEducativo.Identity.Api.Middleware;
 using CentroEducativo.Identity.Api.Application.Security;
 using CentroEducativo.Identity.Api.Infrastructure.Security.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
+using CentroEducativo.Identity.Api.Application.Abstractions.Files;
+using CentroEducativo.Identity.Api.Infrastructure.Files;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -109,6 +111,10 @@ builder.Services.AddAuthorization();
 builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddApplicationRateLimiting();
+
+builder.Services.AddSingleton<
+    IFileValidationService,
+    MagicNumberFileValidationService>();
 
 var app = builder.Build();
 
