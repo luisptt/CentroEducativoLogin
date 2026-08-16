@@ -176,6 +176,24 @@ builder.Services.AddScoped<
     IPasswordLoginService,
     PasswordLoginService>();
 
+builder.Services
+    .AddOptions<MfaAuthenticatorOptions>()
+    .Bind(
+        builder.Configuration.GetSection(
+            MfaAuthenticatorOptions.SectionName))
+    .Validate(
+        options =>
+            !string.IsNullOrWhiteSpace(
+                options.Issuer)
+            && options.Issuer.Trim().Length <= 64
+            && !options.Issuer.Contains(':'),
+        "El emisor de Authenticator no es válido.")
+    .ValidateOnStart();
+
+builder.Services.AddScoped<
+    IAuthenticatorSetupService,
+    AuthenticatorSetupService>();
+
 var app = builder.Build();
 
 await using (var scope = app.Services.CreateAsyncScope())
