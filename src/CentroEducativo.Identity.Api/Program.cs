@@ -15,6 +15,7 @@ using CentroEducativo.Identity.Api.Application.Abstractions.Files;
 using CentroEducativo.Identity.Api.Infrastructure.Files;
 using CentroEducativo.Identity.Api.Application.Abstractions.Auditing;
 using CentroEducativo.Identity.Api.Infrastructure.Auditing;
+using CentroEducativo.Identity.Api.Infrastructure.Security.Jwt;
 
 
 
@@ -109,6 +110,9 @@ builder.Services.Replace(
 
 builder.Services.AddScoped<IIdentitySeeder, IdentitySeeder>();
 
+builder.Services.AddJwtAuthentication(
+    builder.Configuration);
+
 builder.Services.AddAuthorization();
 
 builder.Services.AddHttpContextAccessor();
@@ -167,6 +171,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRouting();
+app.UseAuthentication();
 app.UseRateLimiter();
 app.UseAuthorization();
 
