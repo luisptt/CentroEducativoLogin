@@ -205,6 +205,77 @@ namespace CentroEducativo.Identity.Api.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CentroEducativo.Identity.Api.Domain.Entities.MfaChallenge", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset?>("ConsumedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset>("ExpiresAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("FailedAttempts")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
+                    b.Property<byte>("Purpose")
+                        .HasColumnType("tinyint");
+
+                    b.Property<DateTimeOffset?>("RevokedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("char(64)")
+                        .IsFixedLength();
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExpiresAtUtc")
+                        .HasDatabaseName("IX_DesafiosMfa_Expiracion");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique()
+                        .HasDatabaseName("UX_DesafiosMfa_TokenHash");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_DesafiosMfa_Usuario_Activo")
+                        .HasFilter("[ConsumedAtUtc] IS NULL AND [RevokedAtUtc] IS NULL");
+
+                    b.ToTable("DesafiosMfa", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_DesafiosMfa_Consumido", "[ConsumedAtUtc] IS NULL OR [ConsumedAtUtc] >= [CreatedAtUtc]");
+
+                            t.HasCheckConstraint("CK_DesafiosMfa_EstadoTerminal", "NOT ([ConsumedAtUtc] IS NOT NULL AND [RevokedAtUtc] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_DesafiosMfa_Expiracion", "[ExpiresAtUtc] > [CreatedAtUtc]");
+
+                            t.HasCheckConstraint("CK_DesafiosMfa_Intentos", "[FailedAttempts] >= 0");
+
+                            t.HasCheckConstraint("CK_DesafiosMfa_Proposito", "[Purpose] IN (1, 2)");
+
+                            t.HasCheckConstraint("CK_DesafiosMfa_Revocado", "[RevokedAtUtc] IS NULL OR [RevokedAtUtc] >= [CreatedAtUtc]");
+                        });
+                });
+
             modelBuilder.Entity("CentroEducativo.Identity.Api.Domain.Entities.RefreshToken", b =>
                 {
                     b.Property<Guid>("Id")
@@ -469,6 +540,17 @@ namespace CentroEducativo.Identity.Api.Infrastructure.Persistence.Migrations
                     b.ToTable("UsuarioTokens", (string)null);
                 });
 
+            modelBuilder.Entity("CentroEducativo.Identity.Api.Domain.Entities.MfaChallenge", b =>
+                {
+                    b.HasOne("CentroEducativo.Identity.Api.Domain.Entities.ApplicationUser", "User")
+                        .WithMany("MfaChallenges")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("CentroEducativo.Identity.Api.Domain.Entities.RefreshToken", b =>
                 {
                     b.HasOne("CentroEducativo.Identity.Api.Domain.Entities.ApplicationUser", "User")
@@ -545,6 +627,8 @@ namespace CentroEducativo.Identity.Api.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("CentroEducativo.Identity.Api.Domain.Entities.ApplicationUser", b =>
                 {
                     b.Navigation("Documents");
+
+                    b.Navigation("MfaChallenges");
 
                     b.Navigation("RefreshTokens");
                 });

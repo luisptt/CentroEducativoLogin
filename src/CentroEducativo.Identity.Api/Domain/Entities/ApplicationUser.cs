@@ -20,4 +20,7 @@ public sealed class ApplicationUser : IdentityUser<Guid>
 
     public ICollection<RefreshToken> RefreshTokens { get; set; } =
         new List<RefreshToken>();
+
+    public ICollection<MfaChallenge> MfaChallenges { get; set; } =
+        new List<MfaChallenge>();
 }

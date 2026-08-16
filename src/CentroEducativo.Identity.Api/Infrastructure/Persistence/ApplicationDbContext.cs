@@ -20,6 +20,9 @@ public sealed class ApplicationDbContext
     public DbSet<RefreshToken> RefreshTokens =>
         Set<RefreshToken>();
 
+    public DbSet<MfaChallenge> MfaChallenges =>
+    Set<MfaChallenge>();
+
     public DbSet<AuditOutboxMessage> AuditOutboxMessages =>
         Set<AuditOutboxMessage>();
 
