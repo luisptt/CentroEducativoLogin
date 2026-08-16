@@ -8,9 +8,17 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using CentroEducativo.Identity.Api.Application.Abstractions.Identity;
 using CentroEducativo.Identity.Api.Infrastructure.Identity;
 using CentroEducativo.Identity.Api.Middleware;
+using CentroEducativo.Identity.Api.Application.Security;
+using CentroEducativo.Identity.Api.Infrastructure.Security.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
 
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.AddServerHeader = false;
+});
 
 var sqlConnectionString =
     builder.Configuration.GetConnectionString("SqlServer")
@@ -100,6 +108,8 @@ builder.Services.AddAuthorization();
 
 builder.Services.AddHttpContextAccessor();
 
+builder.Services.AddApplicationRateLimiting();
+
 var app = builder.Build();
 
 await using (var scope = app.Services.CreateAsyncScope())
@@ -119,8 +129,28 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseRouting();
+app.UseRateLimiter();
 app.UseAuthorization();
 
 app.MapControllers();
+
+//valor temporal
+if (app.Environment.IsDevelopment())
+{
+    app.MapGet(
+        "/api/development/rate-limit/login",
+        (HttpContext context) =>
+            Results.Ok(
+                new
+                {
+                    status = "accepted",
+                    correlationId =
+                        context.TraceIdentifier
+                }))
+        .RequireRateLimiting(RateLimitPolicyNames.Login)
+        .ExcludeFromDescription();
+}
+//valor temporal
 
 app.Run();
