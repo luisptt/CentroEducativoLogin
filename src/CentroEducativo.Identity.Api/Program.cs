@@ -17,6 +17,7 @@ using CentroEducativo.Identity.Api.Application.Abstractions.Auditing;
 using CentroEducativo.Identity.Api.Infrastructure.Auditing;
 using CentroEducativo.Identity.Api.Infrastructure.Security.Jwt;
 using CentroEducativo.Identity.Api.Application.Abstractions.Authentication;
+using CentroEducativo.Identity.Api.Infrastructure.Security.Mfa;
 
 
 
@@ -155,7 +156,21 @@ builder.Services.AddScoped<
     IAuthenticationTokenService,
     JwtAuthenticationTokenService>();
 
+builder.Services
+    .AddOptions<MfaChallengeOptions>()
+    .Bind(
+        builder.Configuration.GetSection(
+            MfaChallengeOptions.SectionName))
+    .Validate(
+        options =>
+            options.LifetimeMinutes is >= 2 and <= 10,
+        "La duración del desafío MFA debe estar "
+        + "entre 2 y 10 minutos.")
+    .ValidateOnStart();
 
+builder.Services.AddScoped<
+    IMfaChallengeService,
+    MfaChallengeService>();
 
 var app = builder.Build();
 
