@@ -17,6 +17,7 @@ using CentroEducativo.Identity.Api.Application.Abstractions.Auditing;
 using CentroEducativo.Identity.Api.Infrastructure.Auditing;
 
 
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.WebHost.ConfigureKestrel(options =>
@@ -141,7 +142,9 @@ builder.Services.AddScoped<
     IAuditOutboxService,
     AuditOutboxService>();
 
-
+builder.Services.AddScoped<
+    IUserRegistrationService,
+    UserRegistrationService>();
 
 
 var app = builder.Build();
