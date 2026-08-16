@@ -13,6 +13,8 @@ using CentroEducativo.Identity.Api.Infrastructure.Security.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
 using CentroEducativo.Identity.Api.Application.Abstractions.Files;
 using CentroEducativo.Identity.Api.Infrastructure.Files;
+using CentroEducativo.Identity.Api.Application.Abstractions.Auditing;
+using CentroEducativo.Identity.Api.Infrastructure.Auditing;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -134,6 +136,13 @@ builder.Services
 builder.Services.AddSingleton<
     IFileStorageService,
     LocalFileStorageService>();
+
+builder.Services.AddScoped<
+    IAuditOutboxService,
+    AuditOutboxService>();
+
+
+
 
 var app = builder.Build();
 
