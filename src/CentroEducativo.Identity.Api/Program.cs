@@ -172,6 +172,10 @@ builder.Services.AddScoped<
     IMfaChallengeService,
     MfaChallengeService>();
 
+builder.Services.AddScoped<
+    IPasswordLoginService,
+    PasswordLoginService>();
+
 var app = builder.Build();
 
 await using (var scope = app.Services.CreateAsyncScope())
