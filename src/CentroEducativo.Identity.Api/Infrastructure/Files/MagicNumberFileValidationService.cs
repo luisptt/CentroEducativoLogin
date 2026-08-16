@@ -9,7 +9,7 @@ public sealed class MagicNumberFileValidationService
     : IFileValidationService
 {
     public const long MaximumFileSizeBytes =
-        10L * 1024L * 1024L;
+        FileUploadConstraints.MaximumFileSizeBytes;
 
     private const int PdfTailInspectionSize = 2048;
 

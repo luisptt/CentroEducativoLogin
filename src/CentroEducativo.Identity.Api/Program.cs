@@ -116,6 +116,25 @@ builder.Services.AddSingleton<
     IFileValidationService,
     MagicNumberFileValidationService>();
 
+builder.Services
+    .AddOptions<FileStorageOptions>()
+    .Bind(
+        builder.Configuration.GetSection(
+            FileStorageOptions.SectionName))
+    .Validate(
+        options =>
+            !string.IsNullOrWhiteSpace(options.RootPath),
+        "La ruta de almacenamiento es obligatoria.")
+    .Validate(
+        options =>
+            options.BufferSize is >= 4096 and <= 1048576,
+        "El tamaño del búfer no es válido.")
+    .ValidateOnStart();
+
+builder.Services.AddSingleton<
+    IFileStorageService,
+    LocalFileStorageService>();
+
 var app = builder.Build();
 
 await using (var scope = app.Services.CreateAsyncScope())
