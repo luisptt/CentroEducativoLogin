@@ -16,6 +16,7 @@ using CentroEducativo.Identity.Api.Infrastructure.Files;
 using CentroEducativo.Identity.Api.Application.Abstractions.Auditing;
 using CentroEducativo.Identity.Api.Infrastructure.Auditing;
 using CentroEducativo.Identity.Api.Infrastructure.Security.Jwt;
+using CentroEducativo.Identity.Api.Application.Abstractions.Authentication;
 
 
 
@@ -149,6 +150,11 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<
     IUserRegistrationService,
     UserRegistrationService>();
+
+builder.Services.AddScoped<
+    IAuthenticationTokenService,
+    JwtAuthenticationTokenService>();
+
 
 
 var app = builder.Build();
