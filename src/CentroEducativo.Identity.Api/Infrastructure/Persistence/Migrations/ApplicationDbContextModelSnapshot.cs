@@ -303,6 +303,12 @@ namespace CentroEducativo.Identity.Api.Infrastructure.Persistence.Migrations
                     b.Property<long>("SizeBytes")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("StorageKey")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(512)");
+
                     b.Property<string>("StoredFileName")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -313,6 +319,9 @@ namespace CentroEducativo.Identity.Api.Infrastructure.Persistence.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("StorageKey")
+                        .IsUnique();
 
                     b.HasIndex("StoredFileName")
                         .IsUnique();

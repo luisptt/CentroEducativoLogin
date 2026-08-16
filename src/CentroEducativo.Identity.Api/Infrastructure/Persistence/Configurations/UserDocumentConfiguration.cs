@@ -37,6 +37,11 @@ public sealed class UserDocumentConfiguration
             .IsUnicode(false)
             .IsRequired();
 
+        entity.Property(document => document.StorageKey)
+            .HasMaxLength(512)
+            .IsUnicode(false)
+            .IsRequired();
+
         entity.Property(document => document.ContentType)
             .HasMaxLength(100)
             .IsUnicode(false)
@@ -62,6 +67,8 @@ public sealed class UserDocumentConfiguration
             .IsRequired();
 
         entity.HasIndex(document => document.StoredFileName)
+            .IsUnique();
+        entity.HasIndex(document => document.StorageKey)
             .IsUnique();
 
         entity.HasIndex(document => new
