@@ -221,25 +221,5 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseRateLimiter();
 app.UseAuthorization();
-
 app.MapControllers();
-
-//valor temporal
-if (app.Environment.IsDevelopment())
-{
-    app.MapGet(
-        "/api/development/rate-limit/login",
-        (HttpContext context) =>
-            Results.Ok(
-                new
-                {
-                    status = "accepted",
-                    correlationId =
-                        context.TraceIdentifier
-                }))
-        .RequireRateLimiting(RateLimitPolicyNames.Login)
-        .ExcludeFromDescription();
-}
-//valor temporal
-
 app.Run();
