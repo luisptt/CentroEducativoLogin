@@ -3,17 +3,17 @@ using System.ComponentModel.DataAnnotations;
 namespace CentroEducativo.Identity.Api.Contracts.Authentication;
 
 public sealed record PasswordLoginRequest(
-    [property: Required(
+    [Required(
         ErrorMessage = "El usuario es obligatorio.")]
-    [property: StringLength(
+    [StringLength(
         256,
         ErrorMessage =
             "El usuario excede la longitud permitida.")]
     string? UserName,
 
-    [property: Required(
+    [Required(
         ErrorMessage = "La contraseña es obligatoria.")]
-    [property: StringLength(
+    [StringLength(
         256,
         ErrorMessage =
             "La contraseña excede la longitud permitida.")]
