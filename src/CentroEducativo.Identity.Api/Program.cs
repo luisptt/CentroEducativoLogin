@@ -194,6 +194,10 @@ builder.Services.AddScoped<
     IAuthenticatorSetupService,
     AuthenticatorSetupService>();
 
+builder.Services.AddScoped<
+    IMfaVerificationService,
+    MfaVerificationService>();
+
 var app = builder.Build();
 
 await using (var scope = app.Services.CreateAsyncScope())
