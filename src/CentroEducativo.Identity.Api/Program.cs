@@ -110,6 +110,47 @@ builder.Services.Replace(
         IPasswordHasher<ApplicationUser>,
         Argon2PasswordHasher>());
 
+builder.Services
+    .AddOptions<BootstrapAdministratorOptions>()
+    .Bind(
+        builder.Configuration.GetSection(
+            BootstrapAdministratorOptions.SectionName))
+    .Validate(
+        options =>
+            !options.Enabled
+            || (
+                (options.UserName?
+                    .Trim()
+                    .Length ?? 0)
+                    is > 0 and <= 256
+
+                && (options.Nombres?
+                    .Trim()
+                    .Length ?? 0)
+                    is > 0 and <= 100
+
+                && (options.Apellidos?
+                    .Trim()
+                    .Length ?? 0)
+                    is > 0 and <= 100
+
+                && (options.PhoneNumber?
+                    .Trim()
+                    .Length ?? 0)
+                    is > 0 and <= 30
+            ),
+        "Los datos del administrador inicial "
+        + "no están completos o exceden "
+        + "la longitud permitida.")
+    .Validate(
+        options =>
+            !options.Enabled
+            || (options.Password?.Length ?? 0)
+                is >= 12 and <= 128,
+        "La contraseña del administrador inicial "
+        + "debe tener entre 12 y 128 caracteres.")
+    .ValidateOnStart();
+
 builder.Services.AddScoped<IIdentitySeeder, IdentitySeeder>();
 
 builder.Services.AddJwtAuthentication(
