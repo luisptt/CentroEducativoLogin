@@ -1,0 +1,254 @@
+<main class="login-page">
+  <section class="login-card">
+    <header class="brand">
+      <span class="brand__mark" aria-hidden="true">CE</span>
+
+      <div>
+        <p class="brand__caption">Centro Educativo</p>
+        <h1>Acceso seguro</h1>
+      </div>
+    </header>
+
+    <p class="introduction">
+      Ingresa con tus credenciales y completa la verificación
+      multifactor.
+    </p>
+
+    @if (error(); as currentError) {
+      <section class="alert" role="alert">
+        <strong>{{ currentError.message }}</strong>
+
+        @if (currentError.validationMessages.length > 0) {
+          <ul>
+            @for (
+              message of currentError.validationMessages;
+              track message
+            ) {
+              <li>{{ message }}</li>
+            }
+          </ul>
+        }
+
+        @if (currentError.correlationId) {
+          <small>
+            Referencia:
+            {{ currentError.correlationId }}
+          </small>
+        }
+      </section>
+    }
+
+    @if (step() === 'password') {
+      <form
+        [formGroup]="passwordForm"
+        (ngSubmit)="submitPassword()"
+        novalidate
+      >
+        <div class="field">
+          <label for="userName">Usuario</label>
+
+          <input
+            id="userName"
+            type="text"
+            formControlName="userName"
+            autocomplete="username"
+            maxlength="256"
+          />
+
+          @if (
+            passwordForm.controls.userName.invalid &&
+            passwordForm.controls.userName.touched
+          ) {
+            <small class="field-error">
+              Ingresa un nombre de usuario válido.
+            </small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="password">Contraseña</label>
+
+          <input
+            id="password"
+            type="password"
+            formControlName="password"
+            autocomplete="current-password"
+            maxlength="128"
+          />
+
+          @if (
+            passwordForm.controls.password.invalid &&
+            passwordForm.controls.password.touched
+          ) {
+            <small class="field-error">
+              La contraseña debe contener entre 12 y 128
+              caracteres.
+            </small>
+          }
+        </div>
+
+        <button
+          class="primary-button"
+          type="submit"
+          [disabled]="busy()"
+        >
+          {{ busy() ? 'Validando…' : 'Continuar' }}
+        </button>
+      </form>
+    }
+
+    @if (step() === 'setupAuthenticator') {
+      <section class="step">
+        <h2>Configurar Authenticator</h2>
+
+        @if (authenticatorSetup(); as setup) {
+          <p>
+            Agrega esta cuenta en Microsoft Authenticator
+            utilizando la clave compartida.
+          </p>
+
+          <div class="shared-key">
+            <span>Clave compartida</span>
+            <code>{{ setup.sharedKey }}</code>
+          </div>
+
+          <a
+            class="authenticator-link"
+            [href]="setup.authenticatorUri"
+          >
+            Abrir con una aplicación compatible
+          </a>
+
+          <p class="security-note">
+            No compartas esta clave, la dirección Authenticator
+            ni los códigos temporales.
+          </p>
+        } @else {
+          <p>
+            Primero generaremos la configuración necesaria para
+            vincular tu aplicación Authenticator.
+          </p>
+
+          <button
+            class="primary-button"
+            type="button"
+            [disabled]="busy()"
+            (click)="prepareAuthenticator()"
+          >
+            {{
+              busy()
+                ? 'Preparando…'
+                : 'Preparar Authenticator'
+            }}
+          </button>
+        }
+      </section>
+    }
+
+    @if (step() === 'verifyAuthenticator') {
+      <section class="step">
+        <h2>Verificación multifactor</h2>
+
+        <p>
+          Ingresa el código de seis dígitos mostrado en tu
+          aplicación Authenticator.
+        </p>
+      </section>
+    }
+
+    @if (
+      step() === 'verifyAuthenticator' ||
+      (
+        step() === 'setupAuthenticator' &&
+        authenticatorSetup() !== null
+      )
+    ) {
+      <form
+        class="mfa-form"
+        [formGroup]="mfaForm"
+        (ngSubmit)="submitMfa()"
+        novalidate
+      >
+        <div class="field">
+          <label for="mfaCode">
+            Código de verificación
+          </label>
+
+          <input
+            id="mfaCode"
+            class="mfa-code"
+            type="text"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            formControlName="code"
+            minlength="6"
+            maxlength="6"
+          />
+
+          @if (
+            mfaForm.controls.code.invalid &&
+            mfaForm.controls.code.touched
+          ) {
+            <small class="field-error">
+              Ingresa exactamente seis dígitos.
+            </small>
+          }
+        </div>
+
+        @if (challengeExpiresAtUtc()) {
+          <p class="expiration">
+            El desafío vence:
+            {{
+              challengeExpiresAtUtc()
+                | date:'medium'
+            }}
+          </p>
+        }
+
+        <button
+          class="primary-button"
+          type="submit"
+          [disabled]="busy()"
+        >
+          {{
+            busy()
+              ? 'Verificando…'
+              : 'Verificar y entrar'
+          }}
+        </button>
+
+        <button
+          class="secondary-button"
+          type="button"
+          [disabled]="busy()"
+          (click)="restart()"
+        >
+          Volver al inicio
+        </button>
+      </form>
+    }
+
+    @if (step() === 'authenticated') {
+      <section
+        class="success"
+        aria-live="polite"
+      >
+        <span aria-hidden="true">✓</span>
+        <h2>Autenticación completada</h2>
+
+        <p>
+          El access token fue recibido y se mantiene únicamente
+          en memoria.
+        </p>
+
+        <button
+          class="secondary-button"
+          type="button"
+          (click)="restart()"
+        >
+          Cerrar sesión
+        </button>
+      </section>
+    }
+  </section>
+</main>
