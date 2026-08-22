@@ -32,6 +32,10 @@ import {
 
 import { LoginPage } from './login-page';
 
+import {
+  provideRouter
+} from '@angular/router';
+
 describe('LoginPage', () => {
   let fixture: ComponentFixture<LoginPage>;
   let component: LoginPage;
@@ -52,11 +56,14 @@ describe('LoginPage', () => {
     await TestBed.configureTestingModule({
       imports: [LoginPage],
       providers: [
+        provideRouter([]),
+
         {
           provide:
             AuthenticationApiService,
           useValue: authenticationApi
         },
+
         {
           provide:
             AuthSessionService,

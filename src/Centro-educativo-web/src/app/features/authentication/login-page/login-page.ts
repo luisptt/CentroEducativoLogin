@@ -20,6 +20,10 @@ import {
   mapApiError
 } from '../../../core/http/api-error';
 
+import {
+  RouterLink
+} from '@angular/router';
+
 type LoginStep =
   | 'password'
   | AuthenticationChallengePurpose
@@ -29,7 +33,8 @@ type LoginStep =
   selector: 'app-login-page',
   imports: [
     DatePipe,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    RouterLink
   ],
   templateUrl: './login-page.html',
   styleUrl: './login-page.scss'
