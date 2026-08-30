@@ -38,6 +38,28 @@
       </section>
     }
 
+    @if (challengeExpired()) {
+      <section
+        class="challenge-expired"
+        role="alert"
+      >
+        <strong>El desafío de autenticación venció.</strong>
+
+        <p>
+          El código QR, la clave manual y el desafío temporal
+          fueron eliminados. Inicia el proceso nuevamente.
+        </p>
+
+        <button
+          class="secondary-button"
+          type="button"
+          (click)="restart()"
+        >
+          Volver al inicio
+        </button>
+      </section>
+    }
+
     @if (step() === 'password') {
       <form
         [formGroup]="passwordForm"
@@ -97,31 +119,112 @@
       </form>
     }
 
-    @if (step() === 'setupAuthenticator') {
+    @if (
+      step() === 'setupAuthenticator' &&
+      !challengeExpired()
+    ) {
       <section class="step">
         <h2>Configurar Authenticator</h2>
 
         @if (authenticatorSetup(); as setup) {
           <p>
-            Agrega esta cuenta en Microsoft Authenticator
-            utilizando la clave compartida.
+            Escanea el código QR con Microsoft Authenticator.
+            Si no puedes escanearlo, utiliza la clave manual.
           </p>
 
-          <div class="shared-key">
-            <span>Clave compartida</span>
-            <code>{{ setup.sharedKey }}</code>
-          </div>
-
-          <a
-            class="authenticator-link"
-            [href]="setup.authenticatorUri"
+          <section
+            class="qr-code-panel"
+            aria-label="Configuración mediante código QR"
           >
-            Abrir con una aplicación compatible
-          </a>
+            @if (qrCodeDataUrl(); as qrCode) {
+              <img
+                class="qr-code"
+                [src]="qrCode"
+                alt="Código QR para configurar Microsoft Authenticator"
+                width="256"
+                height="256"
+              />
+            } @else if (qrCodeGenerating()) {
+              <div
+                class="qr-placeholder"
+                role="status"
+              >
+                Generando el código QR…
+              </div>
+            } @else if (qrCodeError(); as currentQrError) {
+              <p class="qr-error" role="alert">
+                {{ currentQrError }}
+              </p>
+            }
+          </section>
+
+          <section class="shared-key">
+            <span class="shared-key__label">
+              Clave manual
+            </span>
+
+            <div class="shared-key__value">
+              @if (sharedKeyVisible()) {
+                <code>{{ setup.sharedKey }}</code>
+              } @else {
+                <code
+                  class="shared-key__masked"
+                  aria-label="Clave manual oculta"
+                >
+                  {{ maskedSharedKey }}
+                </code>
+              }
+            </div>
+
+            <div class="shared-key__actions">
+              <button
+                class="inline-button"
+                type="button"
+                [disabled]="busy()"
+                [attr.aria-pressed]="sharedKeyVisible()"
+                (click)="toggleSharedKeyVisibility()"
+              >
+                {{
+                  sharedKeyVisible()
+                    ? 'Ocultar clave'
+                    : 'Mostrar clave'
+                }}
+              </button>
+
+              <button
+                class="inline-button"
+                type="button"
+                [disabled]="busy()"
+                (click)="copySharedKey()"
+              >
+                Copiar clave
+              </button>
+            </div>
+
+            <div
+              class="copy-feedback"
+              aria-live="polite"
+            >
+              @if (copyStatus() === 'copied') {
+                <span class="copy-feedback--success">
+                  Clave copiada. Protégela como una contraseña.
+                </span>
+              }
+
+              @if (copyStatus() === 'failed') {
+                <span class="copy-feedback--error">
+                  No fue posible copiarla. La clave quedó visible
+                  para que puedas seleccionarla manualmente.
+                </span>
+              }
+            </div>
+          </section>
 
           <p class="security-note">
-            No compartas esta clave, la dirección Authenticator
-            ni los códigos temporales.
+            No compartas el código QR, la clave manual ni los
+            códigos temporales. Esta información se eliminará al
+            terminar, reiniciar, abandonar la página o vencer el
+            desafío.
           </p>
         } @else {
           <p>
@@ -145,7 +248,10 @@
       </section>
     }
 
-    @if (step() === 'verifyAuthenticator') {
+    @if (
+      step() === 'verifyAuthenticator' &&
+      !challengeExpired()
+    ) {
       <section class="step">
         <h2>Verificación multifactor</h2>
 
@@ -157,10 +263,13 @@
     }
 
     @if (
-      step() === 'verifyAuthenticator' ||
+      !challengeExpired() &&
       (
-        step() === 'setupAuthenticator' &&
-        authenticatorSetup() !== null
+        step() === 'verifyAuthenticator' ||
+        (
+          step() === 'setupAuthenticator' &&
+          authenticatorSetup() !== null
+        )
       )
     ) {
       <form

@@ -13,6 +13,8 @@ import {
   throwError
 } from 'rxjs';
 
+import { afterEach, vi } from 'vitest';
+
 import {
   AuthenticationTokenResponse,
   AuthenticatorSetupRequest,
@@ -30,11 +32,23 @@ import {
   AuthSessionService
 } from '../../../core/auth/auth-session.service';
 
-import { LoginPage } from './login-page';
+import {
+  AUTHENTICATOR_CLIPBOARD,
+  AUTHENTICATOR_QR_CODE_GENERATOR,
+  LoginPage
+} from './login-page';
 
 import {
   provideRouter
 } from '@angular/router';
+
+const sharedKey =
+  'TESTSHAREDKEY123456';
+
+const authenticatorUri =
+  'otpauth://totp/CentroEducativo:maestro.prueba' +
+  '?secret=TESTSHAREDKEY123456' +
+  '&issuer=CentroEducativo';
 
 describe('LoginPage', () => {
   let fixture: ComponentFixture<LoginPage>;
@@ -46,12 +60,24 @@ describe('LoginPage', () => {
   let session:
     AuthSessionStub;
 
+  let qrCodeGenerator:
+    AuthenticatorQrCodeGeneratorStub;
+
+  let clipboard:
+    AuthenticatorClipboardStub;
+
   beforeEach(async () => {
     authenticationApi =
       new AuthenticationApiStub();
 
     session =
       new AuthSessionStub();
+
+    qrCodeGenerator =
+      new AuthenticatorQrCodeGeneratorStub();
+
+    clipboard =
+      new AuthenticatorClipboardStub();
 
     await TestBed.configureTestingModule({
       imports: [LoginPage],
@@ -68,6 +94,20 @@ describe('LoginPage', () => {
           provide:
             AuthSessionService,
           useValue: session
+        },
+
+        {
+          provide:
+            AUTHENTICATOR_QR_CODE_GENERATOR,
+          useValue: (
+            value: string
+          ) => qrCodeGenerator.generate(value)
+        },
+
+        {
+          provide:
+            AUTHENTICATOR_CLIPBOARD,
+          useValue: clipboard
         }
       ]
     }).compileComponents();
@@ -79,6 +119,10 @@ describe('LoginPage', () => {
       fixture.componentInstance;
 
     fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it(
@@ -107,41 +151,188 @@ describe('LoginPage', () => {
       expect(component.step())
         .toBe('verifyAuthenticator');
 
+      expect(
+        component.passwordForm.controls.password.value
+      ).toBe('');
+
       expect(component.busy())
         .toBe(false);
     }
   );
 
   it(
-    'should prepare a new authenticator configuration',
-    () => {
-      authenticationApi.passwordResponse =
-        of({
-          challengePurpose:
-            'setupAuthenticator',
-
-          challengeToken:
-            'setup-challenge-token',
-
-          challengeExpiresAtUtc:
-            futureDate(5)
-        });
-
-      submitValidPassword();
-
-      expect(component.step())
-        .toBe('setupAuthenticator');
-
-      component.prepareAuthenticator();
+    'should generate the QR locally and keep the key hidden',
+    async () => {
+      await prepareValidAuthenticator();
 
       expect(
         authenticationApi.setupCalls
       ).toBe(1);
 
+      expect(qrCodeGenerator.values)
+        .toEqual([authenticatorUri]);
+
+      expect(component.qrCodeDataUrl())
+        .toBe(qrCodeGenerator.dataUrl);
+
+      expect(component.sharedKeyVisible())
+        .toBe(false);
+
+      const element =
+        fixture.nativeElement as HTMLElement;
+
+      expect(element.textContent)
+        .not.toContain(sharedKey);
+
+      expect(element.innerHTML)
+        .not.toContain('otpauth://');
+    }
+  );
+
+  it(
+    'should show and hide the manual shared key',
+    async () => {
+      await prepareValidAuthenticator();
+
+      component.toggleSharedKeyVisibility();
+      fixture.detectChanges();
+
+      expect(component.sharedKeyVisible())
+        .toBe(true);
+
       expect(
-        component.authenticatorSetup()
-          ?.sharedKey
-      ).toBe('TESTSHAREDKEY123456');
+        fixture.nativeElement.textContent
+      ).toContain(sharedKey);
+
+      component.toggleSharedKeyVisibility();
+      fixture.detectChanges();
+
+      expect(component.sharedKeyVisible())
+        .toBe(false);
+
+      expect(
+        fixture.nativeElement.textContent
+      ).not.toContain(sharedKey);
+    }
+  );
+
+  it(
+    'should copy the shared key only after an explicit action',
+    async () => {
+      await prepareValidAuthenticator();
+
+      expect(clipboard.writeCalls)
+        .toBe(0);
+
+      await component.copySharedKey();
+
+      expect(clipboard.writeCalls)
+        .toBe(1);
+
+      expect(clipboard.lastValue)
+        .toBe(sharedKey);
+
+      expect(component.copyStatus())
+        .toBe('copied');
+
+      expect(component.sharedKeyVisible())
+        .toBe(false);
+    }
+  );
+
+  it(
+    'should reveal the key when clipboard access fails',
+    async () => {
+      clipboard.shouldFail = true;
+
+      await prepareValidAuthenticator();
+      await component.copySharedKey();
+
+      expect(component.copyStatus())
+        .toBe('failed');
+
+      expect(component.sharedKeyVisible())
+        .toBe(true);
+    }
+  );
+
+  it(
+    'should keep the manual option when QR generation fails',
+    async () => {
+      qrCodeGenerator.shouldFail = true;
+
+      await prepareValidAuthenticator();
+
+      expect(component.qrCodeDataUrl())
+        .toBeNull();
+
+      expect(component.qrCodeError())
+        .not.toBeNull();
+
+      expect(component.sharedKeyVisible())
+        .toBe(true);
+    }
+  );
+
+  it(
+    'should clear setup secrets when the challenge expires',
+    async () => {
+      vi.useFakeTimers();
+
+      configureSetupChallenge(5);
+
+      submitValidPassword();
+      component.prepareAuthenticator();
+
+      await Promise.resolve();
+
+      expect(component.authenticatorSetup())
+        .not.toBeNull();
+
+      vi.advanceTimersByTime(
+        5 * 60_000 + 1
+      );
+
+      fixture.detectChanges();
+
+      expect(component.challengeExpired())
+        .toBe(true);
+
+      expect(component.authenticatorSetup())
+        .toBeNull();
+
+      expect(component.qrCodeDataUrl())
+        .toBeNull();
+
+      expect(component.challengeExpiresAtUtc())
+        .toBeNull();
+
+      expect(
+        fixture.nativeElement.textContent
+      ).toContain(
+        'El desafío de autenticación venció.'
+      );
+    }
+  );
+
+  it(
+    'should clear setup secrets when the page is abandoned',
+    async () => {
+      await prepareValidAuthenticator();
+
+      component.handlePageHide();
+
+      expect(component.challengeExpired())
+        .toBe(true);
+
+      expect(component.authenticatorSetup())
+        .toBeNull();
+
+      expect(component.qrCodeDataUrl())
+        .toBeNull();
+
+      expect(component.copyStatus())
+        .toBe('idle');
     }
   );
 
@@ -216,6 +407,30 @@ describe('LoginPage', () => {
     }
   );
 
+  it(
+    'should remove authenticator secrets after setup MFA succeeds',
+    async () => {
+      await prepareValidAuthenticator();
+
+      component.mfaForm.controls.code
+        .setValue('123456');
+
+      component.submitMfa();
+
+      expect(component.step())
+        .toBe('authenticated');
+
+      expect(component.authenticatorSetup())
+        .toBeNull();
+
+      expect(component.qrCodeDataUrl())
+        .toBeNull();
+
+      expect(component.sharedKeyVisible())
+        .toBe(false);
+    }
+  );
+
   function submitValidPassword(): void {
     component.passwordForm.setValue({
       userName: 'maestro.prueba',
@@ -223,6 +438,50 @@ describe('LoginPage', () => {
     });
 
     component.submitPassword();
+  }
+
+  function configureSetupChallenge(
+    expirationMinutes = 5
+  ): void {
+    authenticationApi.passwordResponse =
+      of({
+        challengePurpose:
+          'setupAuthenticator',
+
+        challengeToken:
+          'setup-challenge-token',
+
+        challengeExpiresAtUtc:
+          futureDate(expirationMinutes)
+      });
+
+    authenticationApi.setupResponse =
+      of({
+        sharedKey,
+        authenticatorUri,
+        challengeExpiresAtUtc:
+          futureDate(expirationMinutes)
+      });
+  }
+
+  async function prepareValidAuthenticator(): Promise<void> {
+    configureSetupChallenge();
+
+    submitValidPassword();
+
+    expect(component.step())
+      .toBe('setupAuthenticator');
+
+    component.prepareAuthenticator();
+
+    await Promise.resolve();
+
+    fixture.detectChanges();
+
+    expect(
+      component.authenticatorSetup()
+        ?.sharedKey
+    ).toBe(sharedKey);
   }
 });
 
@@ -247,12 +506,8 @@ class AuthenticationApiStub {
   setupResponse:
     Observable<AuthenticatorSetupResponse> =
       of({
-        sharedKey:
-          'TESTSHAREDKEY123456',
-
-        authenticatorUri:
-          'otpauth://totp/test',
-
+        sharedKey,
+        authenticatorUri,
         challengeExpiresAtUtc:
           futureDate(5)
       });
@@ -326,6 +581,47 @@ class AuthSessionStub {
   clear(): void {
     this.clearCalls++;
     this.lastAuthentication = null;
+  }
+}
+
+class AuthenticatorQrCodeGeneratorStub {
+  readonly values: string[] = [];
+
+  readonly dataUrl =
+    'data:image/png;base64,QR-CODE-FOR-TEST';
+
+  shouldFail = false;
+
+  generate(value: string): Promise<string> {
+    this.values.push(value);
+
+    if (this.shouldFail) {
+      return Promise.reject(
+        new Error('QR generation failed')
+      );
+    }
+
+    return Promise.resolve(this.dataUrl);
+  }
+}
+
+class AuthenticatorClipboardStub {
+  writeCalls = 0;
+  lastValue: string | null = null;
+  shouldFail = false;
+
+  writeText(value: string): Promise<void> {
+    this.writeCalls++;
+
+    if (this.shouldFail) {
+      return Promise.reject(
+        new Error('Clipboard unavailable')
+      );
+    }
+
+    this.lastValue = value;
+
+    return Promise.resolve();
   }
 }
 
