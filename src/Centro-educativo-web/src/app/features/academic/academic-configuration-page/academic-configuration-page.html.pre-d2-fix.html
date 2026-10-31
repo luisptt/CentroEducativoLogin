@@ -1,0 +1,981 @@
+﻿<section class="academic-page">
+
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">
+        AdministraciÃ³n
+      </p>
+
+      <h1>
+        ConfiguraciÃ³n acadÃ©mica
+      </h1>
+
+      <p>
+        Consulta los ciclos, grupos, cursos,
+        docentes y horarios registrados
+        en el sistema.
+      </p>
+    </div>
+  </header>
+
+  @if (error()) {
+    <section class="status-card error-card">
+      No fue posible consultar la informaciÃ³n
+      acadÃ©mica.
+    </section>
+  }
+
+  <!-- CICLOS ESCOLARES -->
+
+  <section class="academic-section">
+
+    <div class="section-heading">
+      <h2>
+        Ciclos escolares
+      </h2>
+
+      <p>
+        Selecciona el ciclo que deseas consultar.
+      </p>
+    </div>
+
+    @if (loadingCycles()) {
+
+      <div class="status-card">
+        Cargando ciclos...
+      </div>
+
+    }
+
+    @else {
+
+      <div class="cycle-grid">
+
+        @for (
+          cycle of cycles();
+          track cycle.cicloEscolarId
+        ) {
+
+          <button
+            type="button"
+            class="cycle-card"
+            [class.selected]="
+              selectedCycle()?.cicloEscolarId ===
+              cycle.cicloEscolarId
+            "
+            (click)="selectCycle(cycle)">
+
+            <strong>
+              {{ cycle.anio }}
+            </strong>
+
+            @if (cycle.activo) {
+              <span class="active-badge">
+                Activo
+              </span>
+            }
+
+            @else {
+              <span class="inactive-badge">
+                Cerrado
+              </span>
+            }
+
+            <small>
+              {{ cycle.fechaInicio }}
+              â€”
+              {{ cycle.fechaFin }}
+            </small>
+
+          </button>
+
+        }
+
+      </div>
+
+    }
+
+  </section>
+
+  <!-- GRUPOS -->
+
+  @if (selectedCycle()) {
+
+    <section class="academic-section">
+
+      <div class="section-heading">
+        <h2>
+          Grupos del ciclo
+          {{ selectedCycle()?.anio }}
+        </h2>
+
+        <p>
+          Selecciona un grupo para consultar
+          sus cursos y horario.
+        </p>
+      </div>
+
+      @if (loadingGroups()) {
+
+        <div class="status-card">
+          Cargando grupos...
+        </div>
+
+      }
+
+      @else {
+
+        <div class="groups-grid">
+
+          @for (
+            group of groups();
+            track group.gradoSeccionCicloId
+          ) {
+
+            <button
+              type="button"
+              class="group-card"
+              [class.selected]="
+                selectedGroup()
+                  ?.gradoSeccionCicloId ===
+                group.gradoSeccionCicloId
+              "
+              (click)="selectGroup(group)">
+
+              <div>
+                <strong>
+                  {{ group.gradoNombre }}
+                </strong>
+
+                <span>
+                  {{ group.seccionNombre }}
+                </span>
+              </div>
+
+              <div class="group-stats">
+                <span>
+                  {{ group.inscritosActivos }}
+                  estudiantes
+                </span>
+              </div>
+
+            </button>
+
+          }
+
+        </div>
+
+      }
+
+    </section>
+
+  }
+
+  <!-- CURSOS Y ASIGNACIÃ“N DOCENTE -->
+
+@if (selectedGroup()) {
+
+  <section class="academic-section academic-view-selector">
+
+    <div class="selected-group-heading">
+
+      <div class="section-heading">
+
+        <h2>
+          {{ selectedGroup()?.gradoNombre }}
+        </h2>
+
+        <p>
+          {{ selectedGroup()?.seccionNombre }}
+          Â· Ciclo
+          {{ selectedCycle()?.anio }}
+        </p>
+
+      </div>
+
+      <div
+        class="academic-view-tabs"
+        role="tablist"
+        aria-label="Vista acadÃ©mica">
+
+        <button
+          type="button"
+          class="academic-view-tab"
+          [class.active]="
+            selectedAcademicView() === 'courses'
+          "
+          (click)="
+            selectAcademicView('courses')
+          ">
+
+          Cursos y docentes
+
+        </button>
+
+        <button
+          type="button"
+          class="academic-view-tab"
+          [class.active]="
+            selectedAcademicView() === 'schedule'
+          "
+          (click)="
+            selectAcademicView('schedule')
+          ">
+
+          Horario semanal
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  @if (
+    selectedAcademicView() === 'courses'
+  ) {
+
+    <section class="academic-section">
+
+      <div class="courses-heading">
+
+        <div class="section-heading">
+
+          <h2>
+            Cursos y docentes
+          </h2>
+
+          <p>
+            Consulta los cursos registrados y
+            administra la asignaciÃ³n docente.
+          </p>
+
+        </div>
+
+        @if (selectedCycle()) {
+
+          <div class="assignment-date">
+
+            <label
+              for="assignment-date">
+              Vigencia de la asignaciÃ³n
+            </label>
+
+            <input
+              id="assignment-date"
+              type="date"
+              [value]="assignmentDate()"
+              [min]="selectedCycle()?.fechaInicio"
+              [max]="selectedCycle()?.fechaFin"
+              (change)="
+                setAssignmentDate($event)
+              " />
+
+            <small>
+              Debe estar dentro del ciclo
+              {{ selectedCycle()?.anio }}.
+            </small>
+
+          </div>
+
+        }
+
+      </div>
+
+      @if (actionSuccess()) {
+
+        <div
+          class="status-card success-card">
+
+          {{ actionSuccess() }}
+
+        </div>
+
+      }
+
+      @if (actionError()) {
+
+        <div
+          class="status-card error-card">
+
+          {{ actionError() }}
+
+        </div>
+
+      }
+
+      @if (loadingTeachers()) {
+
+        <div class="status-card">
+          Cargando docentes...
+        </div>
+
+      }
+
+      @if (loadingCourses()) {
+
+        <div class="status-card">
+          Cargando cursos...
+        </div>
+
+      }
+
+      @else if (
+        courses().length === 0
+      ) {
+
+        <div class="status-card">
+          Este grupo no tiene cursos registrados.
+        </div>
+
+      }
+
+      @else {
+
+        <div class="courses-table-wrapper">
+
+          <table class="courses-table">
+
+            <thead>
+
+              <tr>
+
+                <th>
+                  CÃ³digo
+                </th>
+
+                <th>
+                  Curso
+                </th>
+
+                <th>
+                  PerÃ­odos
+                </th>
+
+                <th>
+                  Docente actual
+                </th>
+
+                <th>
+                  Asignar docente
+                </th>
+
+                <th>
+                  Estado
+                </th>
+
+              </tr>
+
+            </thead>
+
+            <tbody>
+
+              @for (
+                course of courses();
+                track course.ofertaCursoId
+              ) {
+
+                <tr>
+
+                  <td>
+                    {{ course.codigo }}
+                  </td>
+
+                  <td>
+
+                    <strong>
+                      {{ course.nombre }}
+                    </strong>
+
+                  </td>
+
+                  <td>
+                    {{
+                      course
+                        .periodosSemanalesEsperados
+                    }}
+                  </td>
+
+                  <td>
+
+                    @if (
+                      course.docenteNombre
+                    ) {
+
+                      <span
+                        class="assigned-teacher">
+
+                        {{ course.docenteNombre }}
+
+                      </span>
+
+                    }
+
+                    @else {
+
+                      <span
+                        class="unassigned-badge">
+
+                        Sin asignar
+
+                      </span>
+
+                    }
+
+                  </td>
+
+                  <td>
+
+                    <div
+                      class="teacher-assignment">
+
+                      <select
+                        [value]="
+                          selectedTeacherId(
+                            course.ofertaCursoId
+                          )
+                        "
+                        [disabled]="
+                          assigningOfferId() !==
+                          null
+                        "
+                        (change)="
+                          setSelectedTeacher(
+                            course.ofertaCursoId,
+                            $event
+                          )
+                        ">
+
+                        <option value="0">
+                          Seleccionar docente
+                        </option>
+
+                        @for (
+                          teacher of teachers();
+                          track teacher.docenteId
+                        ) {
+
+                          <option
+                            [value]="
+                              teacher.docenteId
+                            ">
+
+                            {{
+                              teacher.nombreCompleto
+                            }}
+
+                          </option>
+
+                        }
+
+                      </select>
+
+                      <button
+                        type="button"
+                        class="assign-button"
+                        [disabled]="
+                          !canAssign(course)
+                        "
+                        (click)="
+                          assignTeacher(course)
+                        ">
+
+                        @if (
+                          assigningOfferId() ===
+                          course.ofertaCursoId
+                        ) {
+
+                          Guardando...
+
+                        }
+
+                        @else if (
+                          course.docenteId !== null
+                        ) {
+
+                          Cambiar
+
+                        }
+
+                        @else {
+
+                          Asignar
+
+                        }
+
+                      </button>
+
+                    </div>
+
+                  </td>
+
+                  <td>
+
+                    @if (course.activo) {
+
+                      <span
+                        class="active-badge">
+
+                        Activo
+
+                      </span>
+
+                    }
+
+                    @else {
+
+                      <span
+                        class="inactive-badge">
+
+                        Inactivo
+
+                      </span>
+
+                    }
+
+                  </td>
+
+                </tr>
+
+              }
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      }
+
+    </section>
+
+  }
+
+  @else if (
+    selectedAcademicView() === 'schedule'
+  ) {
+
+    <section
+      class="academic-section schedule-section">
+
+      <div class="schedule-heading">
+
+        <div class="section-heading">
+
+          <h2>
+            Horario semanal
+          </h2>
+
+          <p>
+            {{ selectedGroup()?.gradoNombre }}
+            â€”
+            {{ selectedGroup()?.seccionNombre }}
+          </p>
+
+        </div>
+
+        @if (
+          schedule();
+          as currentSchedule
+        ) {
+
+          <div class="schedule-metadata">
+
+            <span
+              class="schedule-status"
+              [class.draft]="
+                currentSchedule
+                  .header.estado ===
+                'BORRADOR'
+              "
+              [class.published]="
+                currentSchedule
+                  .header.estado ===
+                'PUBLICADO'
+              ">
+
+              {{
+                currentSchedule
+                  .header.estado
+              }}
+
+            </span>
+
+            <span>
+              VersiÃ³n
+              {{
+                currentSchedule
+                  .header.versionNumero
+              }}
+            </span>
+
+            <span>
+              {{
+                currentSchedule
+                  .header.plantillaNombre
+              }}
+            </span>
+
+          </div>
+
+        }
+
+      </div>
+
+      @if (loadingSchedule()) {
+
+        <div class="status-card">
+
+          Cargando horario acadÃ©mico...
+
+        </div>
+
+      }
+
+      @else if (scheduleError()) {
+
+        <div
+          class="status-card error-card">
+
+          {{ scheduleError() }}
+
+        </div>
+
+      }
+
+      @else if (
+        schedule();
+        as currentSchedule
+      ) {
+
+                @if (
+          currentSchedule.header.estado ===
+          'BORRADOR'
+        ) {
+
+          <div class="schedule-publication">
+
+            <div class="publication-copy">
+
+              <strong>
+                Publicar horario
+              </strong>
+
+              <span>
+                Define la fecha desde la cual
+                este horario serÃ¡ oficial.
+              </span>
+
+            </div>
+
+            <div class="publication-controls">
+
+              <label
+                for="publication-date">
+                Inicio de vigencia
+              </label>
+
+              <input
+                id="publication-date"
+                type="date"
+                [value]="publicationDate()"
+                [min]="
+                  selectedCycle()?.fechaInicio
+                "
+                [max]="
+                  selectedCycle()?.fechaFin
+                "
+                [disabled]="
+                  publishingSchedule()
+                "
+                (change)="
+                  setPublicationDate($event)
+                " />
+
+              <button
+                type="button"
+                class="publish-button"
+                [disabled]="
+                  !canPublishSchedule()
+                "
+                (click)="publishSchedule()">
+
+                @if (publishingSchedule()) {
+                  Publicando...
+                }
+
+                @else {
+                  Publicar horario
+                }
+
+              </button>
+
+            </div>
+
+          </div>
+
+        }
+
+        @if (publicationSuccess()) {
+
+          <div
+            class="status-card success-card">
+
+            {{ publicationSuccess() }}
+
+          </div>
+
+        }
+
+        @if (publicationError()) {
+
+          <div
+            class="status-card error-card">
+
+            {{ publicationError() }}
+
+          </div>
+
+        }
+
+        <div class="schedule-table-wrapper">
+
+        <div class="schedule-table-wrapper">
+
+          <table class="schedule-table">
+
+            <thead>
+
+              <tr>
+
+                <th class="time-column">
+                  Horario
+                </th>
+
+                @for (
+                  weekday of weekdays;
+                  track weekday.id
+                ) {
+
+                  <th>
+                    {{ weekday.name }}
+                  </th>
+
+                }
+
+              </tr>
+
+            </thead>
+
+            <tbody>
+
+              @for (
+                block of
+                  currentSchedule.blocks;
+                track block.bloqueHorarioId
+              ) {
+
+                @if (
+                  block.tipo === 'RECESO'
+                ) {
+
+                  <tr class="recess-row">
+
+                    <td class="time-cell">
+
+                      <strong>
+                        {{
+                          block.horaInicio
+                            .slice(0, 5)
+                        }}
+                      </strong>
+
+                      <span>
+                        {{
+                          block.horaFin
+                            .slice(0, 5)
+                        }}
+                      </span>
+
+                    </td>
+
+                    <td
+                      class="schedule-recess"
+                      colspan="5">
+
+                      {{ block.nombre }}
+
+                    </td>
+
+                  </tr>
+
+                }
+
+                @else {
+
+                  <tr>
+
+                    <td class="time-cell">
+
+                      <strong>
+                        {{
+                          block.horaInicio
+                            .slice(0, 5)
+                        }}
+                      </strong>
+
+                      <span>
+                        {{
+                          block.horaFin
+                            .slice(0, 5)
+                        }}
+                      </span>
+
+                      <small>
+                        {{ block.nombre }}
+                      </small>
+
+                    </td>
+
+                    @for (
+                      weekday of weekdays;
+                      track weekday.id
+                    ) {
+
+                      <td
+                        class="schedule-cell">
+
+                        @if (
+                          scheduleEntries(
+                            weekday.id,
+                            block.bloqueHorarioId
+                          ).length === 0
+                        ) {
+
+                          <span
+                            class="
+                              empty-schedule-cell
+                            ">
+
+                            â€”
+
+                          </span>
+
+                        }
+
+                        @else {
+
+                          @for (
+                            entry of
+                              scheduleEntries(
+                                weekday.id,
+                                block
+                                  .bloqueHorarioId
+                              );
+                            track
+                              entry.horarioCursoId
+                          ) {
+
+                            <div
+                              class="schedule-entry"
+                              [class.group-entry]="
+                                !entry
+                                  .esGrupoCompleto
+                              ">
+
+                              @if (
+                                !entry
+                                  .esGrupoCompleto
+                              ) {
+
+                                <span
+                                  class="
+                                    schedule-group
+                                  ">
+
+                                  {{
+                                    entry
+                                      .grupoNombre
+                                  }}
+
+                                </span>
+
+                              }
+
+                              <strong>
+                                {{
+                                  entry
+                                    .cursoNombre
+                                }}
+                              </strong>
+
+                              @if (
+                                entry
+                                  .docenteNombre
+                              ) {
+
+                                <small>
+
+                                  {{
+                                    entry
+                                      .docenteNombre
+                                  }}
+
+                                </small>
+
+                              }
+
+                            </div>
+
+                          }
+
+                        }
+
+                      </td>
+
+                    }
+
+                  </tr>
+
+                }
+
+              }
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+        <div class="schedule-note">
+
+          <strong>
+            Estado del horario:
+          </strong>
+
+          {{
+            currentSchedule.header.estado
+          }}.
+
+          @if (
+            currentSchedule.header.estado ===
+            'BORRADOR'
+          ) {
+
+            El horario todavÃ­a no ha sido
+            publicado oficialmente en el sistema.
+
+          }
+
+        </div>
+
+      }
+
+    </section>
+
+  }
+
+}
+
+</section>

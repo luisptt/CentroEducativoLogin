@@ -1,0 +1,381 @@
+<main class="operations-page">
+  <header class="topbar">
+    <div>
+      <p class="caption">Centro Educativo</p>
+      <h1>Dashboard de Operaciones</h1>
+    </div>
+
+    <div class="session-actions">
+      @if (currentSession(); as session) {
+        <div class="identity">
+          <strong>{{ session.userName }}</strong>
+          <span>{{ rolesText() }}</span>
+        </div>
+      }
+
+      <button
+        type="button"
+        class="logout-button"
+        (click)="logout()"
+      >
+        Cerrar sesión
+      </button>
+    </div>
+  </header>
+
+  <section class="content">
+    @if (sessionLoading()) {
+      <section class="status-card">
+        <p>Validando la sesión segura…</p>
+      </section>
+    } @else if (currentSession() === null) {
+      <section
+        class="status-card access-denied"
+        role="alert"
+      >
+        <h2>No fue posible validar la sesión</h2>
+
+        @if (error(); as currentError) {
+          <p>{{ currentError.message }}</p>
+        }
+      </section>
+    } @else if (!isAdministrator()) {
+      <section
+        class="status-card access-denied"
+        role="alert"
+      >
+        <h2>Acceso denegado</h2>
+        <p>
+          Esta operación requiere el rol
+          Administrador.
+        </p>
+      </section>
+    } @else {
+      <section class="hero-card">
+        <div>
+          <p class="caption">
+            Operación de misión crítica
+          </p>
+          <h2>Prueba de carga de asistencia</h2>
+          <p class="description">
+            Inyección controlada de registros
+            históricos sobre la tabla particionada
+            <code>AsistenciaEstudiante</code>.
+          </p>
+        </div>
+
+        <span class="secure-badge">
+          JWT + MFA + Administrador
+        </span>
+      </section>
+
+      <section class="metrics-grid">
+        <article class="metric-card">
+          <span>Registros objetivo</span>
+          <strong>50,000</strong>
+        </article>
+
+        <article class="metric-card">
+          <span>Estudiantes sintéticos</span>
+          <strong>400</strong>
+        </article>
+
+        <article class="metric-card">
+          <span>Años históricos</span>
+          <strong>2024 · 2025 · 2026</strong>
+        </article>
+
+        <article class="metric-card">
+          <span>Método de inserción</span>
+          <strong>SqlBulkCopy</strong>
+        </article>
+      </section>
+
+      @if (error(); as currentError) {
+        <section class="alert" role="alert">
+          <strong>{{ currentError.message }}</strong>
+
+          @if (
+            currentError
+              .validationMessages
+              .length > 0
+          ) {
+            <ul>
+              @for (
+                message of
+                  currentError.validationMessages;
+                track message
+              ) {
+                <li>{{ message }}</li>
+              }
+            </ul>
+          }
+
+          @if (currentError.correlationId) {
+            <small>
+              Referencia:
+              {{ currentError.correlationId }}
+            </small>
+          }
+        </section>
+      }
+
+      @if (result(); as execution) {
+        <section class="success-card" role="status">
+          <div class="success-heading">
+            <div>
+              <p class="caption">
+                Ejecución finalizada
+              </p>
+              <h2>50,000 registros procesados</h2>
+            </div>
+
+            <span class="commit-badge">
+              {{
+                execution.rolledBack
+                  ? 'ROLLBACK'
+                  : 'COMMIT'
+              }}
+            </span>
+          </div>
+
+          <div class="result-grid">
+            <div>
+              <span>Estudiantes</span>
+              <strong>
+                {{
+                  formatNumber(
+                    execution.syntheticStudents
+                  )
+                }}
+              </strong>
+            </div>
+
+            <div>
+              <span>Inscripciones</span>
+              <strong>
+                {{
+                  formatNumber(
+                    execution.syntheticEnrollments
+                  )
+                }}
+              </strong>
+            </div>
+
+            <div>
+              <span>Asistencias</span>
+              <strong>
+                {{
+                  formatNumber(
+                    execution.attendanceRows
+                  )
+                }}
+              </strong>
+            </div>
+
+            <div>
+              <span>Tiempo total</span>
+              <strong>
+                {{
+                  formatMilliseconds(
+                    execution.totalElapsedMilliseconds
+                  )
+                }}
+              </strong>
+            </div>
+
+            <div>
+              <span>SqlBulkCopy</span>
+              <strong>
+                {{
+                  formatMilliseconds(
+                    execution.bulkCopyElapsedMilliseconds
+                  )
+                }}
+              </strong>
+            </div>
+
+            <div>
+              <span>Suma por año</span>
+              <strong>
+                {{
+                  formatNumber(
+                    rowsByYearTotal()
+                  )
+                }}
+              </strong>
+            </div>
+          </div>
+
+          <section class="result-section">
+            <h3>
+              Distribución por año y partición
+            </h3>
+
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Año</th>
+                    <th>Partición</th>
+                    <th>Filas</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (
+                    item of execution.rowsByYear;
+                    track item.year
+                  ) {
+                    <tr>
+                      <td>{{ item.year }}</td>
+                      <td>{{ item.partition }}</td>
+                      <td>
+                        {{
+                          formatNumber(item.rows)
+                        }}
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="result-section">
+            <h3>Distribución por estado</h3>
+
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Estado</th>
+                    <th>Filas</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (
+                    item of execution.rowsByState;
+                    track item.state
+                  ) {
+                    <tr>
+                      <td>{{ item.state }}</td>
+                      <td>
+                        {{
+                          formatNumber(item.rows)
+                        }}
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="persistence">
+            <h3>Persistencia posterior</h3>
+
+            <div class="persistence-grid">
+              <span>
+                Personas:
+                <strong>
+                  {{
+                    formatNumber(
+                      execution
+                        .persistedAfterExecution
+                        .persons
+                    )
+                  }}
+                </strong>
+              </span>
+
+              <span>
+                Estudiantes:
+                <strong>
+                  {{
+                    formatNumber(
+                      execution
+                        .persistedAfterExecution
+                        .students
+                    )
+                  }}
+                </strong>
+              </span>
+
+              <span>
+                Inscripciones:
+                <strong>
+                  {{
+                    formatNumber(
+                      execution
+                        .persistedAfterExecution
+                        .enrollments
+                    )
+                  }}
+                </strong>
+              </span>
+
+              <span>
+                Asistencias:
+                <strong>
+                  {{
+                    formatNumber(
+                      execution
+                        .persistedAfterExecution
+                        .attendances
+                    )
+                  }}
+                </strong>
+              </span>
+            </div>
+          </section>
+
+          <p class="next-step">
+            Siguiente evidencia: verificar directamente
+            <code>sys.partitions</code>
+            en SQL Server.
+          </p>
+        </section>
+      } @else {
+        <section class="execution-card">
+          <div>
+            <h2>
+              Ejecutar prueba de 50,000 registros
+            </h2>
+
+            <p>
+              La operación usa
+              <code>mode=commit</code>
+              para dejar temporalmente los datos
+              disponibles para la verificación en
+              SQL Server.
+            </p>
+
+            <p class="warning">
+              Ejecutar una sola vez sobre una base
+              previamente limpia.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            class="execute-button"
+            [disabled]="running()"
+            (click)="executeStressTest()"
+          >
+            {{
+              running()
+                ? 'Ejecutando carga masiva…'
+                : 'Ejecutar 50,000 registros'
+            }}
+          </button>
+        </section>
+      }
+
+      <nav class="secondary-navigation">
+        <a routerLink="/administration/users">
+          Administración de usuarios
+        </a>
+      </nav>
+    }
+  </section>
+</main>

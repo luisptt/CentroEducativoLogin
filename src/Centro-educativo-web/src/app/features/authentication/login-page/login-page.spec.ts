@@ -1,4 +1,8 @@
 import {
+  Component
+} from '@angular/core';
+
+import {
   HttpErrorResponse
 } from '@angular/common/http';
 
@@ -50,6 +54,12 @@ const authenticatorUri =
   '?secret=TESTSHAREDKEY123456' +
   '&issuer=CentroEducativo';
 
+@Component({
+  standalone: true,
+  template: ''
+})
+class DashboardTestPage {}
+
 describe('LoginPage', () => {
   let fixture: ComponentFixture<LoginPage>;
   let component: LoginPage;
@@ -82,7 +92,12 @@ describe('LoginPage', () => {
     await TestBed.configureTestingModule({
       imports: [LoginPage],
       providers: [
-        provideRouter([]),
+        provideRouter([
+          {
+            path: 'dashboard',
+            component: DashboardTestPage
+          }
+        ]),
 
         {
           provide:

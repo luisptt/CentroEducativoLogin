@@ -15,7 +15,10 @@ import {
   ReactiveFormsModule,
   Validators
 } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import {
+  Router,
+  RouterLink
+} from '@angular/router';
 import QRCode from 'qrcode';
 import { finalize } from 'rxjs';
 
@@ -109,6 +112,9 @@ export class LoginPage implements OnDestroy {
 
   private readonly session =
     inject(AuthSessionService);
+
+  private readonly router =
+    inject(Router);
 
   private readonly destroyRef =
     inject(DestroyRef);
@@ -419,6 +425,10 @@ export class LoginPage implements OnDestroy {
           this.clearChallengeState();
           this.challengeExpired.set(false);
           this.step.set('authenticated');
+
+          void this.router.navigateByUrl(
+            '/dashboard'
+          );
         },
 
         error: requestError => {

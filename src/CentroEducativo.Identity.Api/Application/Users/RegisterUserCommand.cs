@@ -10,4 +10,5 @@ public sealed record RegisterUserCommand(
     string Password,
     string PasswordConfirmation,
     string Role,
-    IFormFile? Document);
+    IFormFile? Document,
+    string? Email = null);

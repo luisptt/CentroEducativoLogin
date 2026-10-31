@@ -13,6 +13,7 @@ export interface RegisterUserRequest {
   readonly apellidos: string;
   readonly userName: string;
   readonly phoneNumber: string;
+  readonly email: string;
   readonly password: string;
   readonly passwordConfirmation: string;
   readonly role: ApplicationRole;

@@ -37,7 +37,10 @@ public sealed class UserRegistrationServiceTests
             .GetRequiredService<IUserRegistrationService>();
 
         var result = await service.RegisterAsync(
-            CreateValidCommand());
+        CreateValidCommand() with
+        {
+            Email = "ana.lopez@example.test"
+        });
 
         Assert.True(result.Succeeded);
         Assert.NotNull(result.UserId);
@@ -51,6 +54,15 @@ public sealed class UserRegistrationServiceTests
                 .ToListAsync());
 
         Assert.Equal(result.UserId, user.Id);
+        Assert.Equal(
+            "ana.lopez@example.test",
+            user.Email);
+
+        Assert.Equal(
+            "ANA.LOPEZ@EXAMPLE.TEST",
+            user.NormalizedEmail);
+
+        Assert.False(user.EmailConfirmed);
         Assert.NotNull(user.PasswordHash);
         Assert.NotEqual(
             "Prueba!Segura2026#",
@@ -190,6 +202,36 @@ public sealed class UserRegistrationServiceTests
                 .ToListAsync());
     }
 
+    [Fact]
+    public async Task RegisterAsync_CorreoSinExtension_DebeRechazarRegistro()
+    {
+        var fileServices = new StubFileServices();
+
+        await using var provider =
+            CreateServiceProvider(fileServices);
+
+        using var scope = provider.CreateScope();
+
+        var service = scope.ServiceProvider
+            .GetRequiredService<IUserRegistrationService>();
+
+        var command = CreateValidCommand() with
+        {
+            Email = "usuario@dominio"
+        };
+
+        var result = await service.RegisterAsync(command);
+
+        Assert.False(result.Succeeded);
+
+        Assert.Contains(
+            result.Errors,
+            error => error.Code == "Email.Invalid");
+
+        // El archivo no debe almacenarse si falla la validación.
+        Assert.Equal(0, fileServices.StoreCalls);
+    }
+
     private static ServiceProvider CreateServiceProvider(
         StubFileServices fileServices)
     {
@@ -305,7 +347,8 @@ public sealed class UserRegistrationServiceTests
             Password: password,
             PasswordConfirmation: password,
             Role: ApplicationRoles.Teacher,
-            Document: document);
+            Document: document,
+            Email: "ana.lopez@example.test");
     }
 
     private sealed class StubFileServices

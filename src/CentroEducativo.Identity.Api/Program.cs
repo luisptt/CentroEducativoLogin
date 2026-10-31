@@ -18,6 +18,13 @@ using CentroEducativo.Identity.Api.Infrastructure.Auditing;
 using CentroEducativo.Identity.Api.Infrastructure.Security.Jwt;
 using CentroEducativo.Identity.Api.Application.Abstractions.Authentication;
 using CentroEducativo.Identity.Api.Infrastructure.Security.Mfa;
+using CentroEducativo.Identity.Api.Domain.Constants;
+using CentroEducativo.Identity.Api.Application.StressTesting;
+using CentroEducativo.Identity.Api.Infrastructure.StressTesting;
+using CentroEducativo.Identity.Api.Application.Abstractions.Academic;
+using CentroEducativo.Identity.Api.Infrastructure.Academic;
+using CentroEducativo.Identity.Api.Application.Abstractions.Reports;
+using CentroEducativo.Identity.Api.Infrastructure.Reports;
 
 
 
@@ -156,9 +163,61 @@ builder.Services.AddScoped<IIdentitySeeder, IdentitySeeder>();
 builder.Services.AddJwtAuthentication(
     builder.Configuration);
 
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy(
+        "StressTestAdministrator",
+        policy =>
+        {
+            policy.RequireAuthenticatedUser();
+            policy.RequireRole(
+                ApplicationRoles.Administrator);
+            policy.RequireClaim("amr", "mfa");
+        });
+
+    options.AddPolicy(
+        "AttendanceReportReaders",
+        policy =>
+        {
+            policy.RequireAuthenticatedUser();
+
+            policy.RequireRole(
+                ApplicationRoles.Administrator,
+                ApplicationRoles.Director,
+                ApplicationRoles.Secretary
+            );
+
+            policy.RequireClaim("amr", "mfa");
+        });
+});
 
 builder.Services.AddHttpContextAccessor();
+
+builder.Services.AddScoped<
+    ISeedDataService,
+    SqlServerSeedDataService>();
+
+builder.Services.AddScoped<
+    IAcademicReadService>(
+        _ =>
+            new SqlServerAcademicReadService(
+                sqlConnectionString));
+
+builder.Services.AddScoped<
+    IAcademicWriteService,
+    SqlServerAcademicWriteService>();
+
+builder.Services.AddScoped<
+    IAcademicScheduleReadService>(
+    _ =>
+        new SqlServerAcademicScheduleReadService(
+            sqlConnectionString));
+
+builder.Services.AddScoped<
+    IAttendanceReportReadService>(
+    _ =>
+        new SqlServerAttendanceReportReadService(
+            sqlConnectionString));
 
 builder.Services.AddApplicationRateLimiting();
 
@@ -238,6 +297,16 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<
     IMfaVerificationService,
     MfaVerificationService>();
+
+// Servicio de escritura de asistencia académica.
+builder.Services.AddScoped<
+    CentroEducativo.Identity.Api.Application.Abstractions.Attendance.IAttendanceWriteService,
+    CentroEducativo.Identity.Api.Infrastructure.Attendance.SqlServerAttendanceWriteService>();
+
+// Servicio de administración y desactivación de usuarios.
+builder.Services.AddScoped<
+    CentroEducativo.Identity.Api.Application.Abstractions.Identity.IUserAdministrationService,
+    CentroEducativo.Identity.Api.Infrastructure.Identity.SqlServerUserAdministrationService>();
 
 var app = builder.Build();
 

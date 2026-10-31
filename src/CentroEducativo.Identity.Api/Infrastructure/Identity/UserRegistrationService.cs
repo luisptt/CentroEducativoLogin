@@ -10,6 +10,8 @@ using CentroEducativo.Identity.Api.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
+using System.ComponentModel.DataAnnotations;
+using System.Text.RegularExpressions;
 
 namespace CentroEducativo.Identity.Api.Infrastructure.Identity;
 
@@ -86,6 +88,22 @@ public sealed class UserRegistrationService
                 new RegistrationError(
                     "UserName.AlreadyExists",
                     "El nombre de usuario ya está registrado."));
+        }
+
+        var email = command.Email?.Trim();
+
+        if (!string.IsNullOrWhiteSpace(email))
+        {
+            var usuarioConCorreo =
+                await _userManager.FindByEmailAsync(email);
+
+            if (usuarioConCorreo is not null)
+            {
+                return RegisterUserResult.Failure(
+                    new RegistrationError(
+                        "Email.AlreadyExists",
+                        "El correo electrónico ya está registrado."));
+            }
         }
 
         var document = command.Document!;
@@ -204,6 +222,13 @@ public sealed class UserRegistrationService
                         Apellidos = command.Apellidos.Trim(),
                         UserName = userName,
                         PhoneNumber = command.PhoneNumber.Trim(),
+
+                        Email = string.IsNullOrWhiteSpace(command.Email)
+                            ? null
+                            : command.Email.Trim(),
+
+                        EmailConfirmed = false,
+
                         Activo = true,
                         CreadoEnUtc = createdAtUtc
                     };
@@ -439,6 +464,38 @@ public sealed class UserRegistrationService
                         "Document.InvalidFileName",
                         "El nombre del documento "
                         + "no es válido."));
+            }
+        }
+
+        // Permite compatibilidad con comandos internos anteriores.
+        // Las solicitudes HTTP nuevas exigen correo obligatorio.
+        // El correo es obligatorio también en la capa de aplicación.
+        if (string.IsNullOrWhiteSpace(command.Email))
+        {
+            errors.Add(
+                new RegistrationError(
+                    "Email.Required",
+                    "El correo electrónico es obligatorio."));
+        }
+        else
+        {
+            var email = command.Email.Trim();
+
+            var formatoValido =
+                email.Length <= 254
+                && new EmailAddressAttribute().IsValid(email)
+                && Regex.IsMatch(
+                    email,
+                    @"^[A-Za-z0-9](?:[A-Za-z0-9._%+-]*[A-Za-z0-9])?@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$",
+                    RegexOptions.CultureInvariant,
+                    TimeSpan.FromMilliseconds(100));
+
+            if (!formatoValido)
+            {
+                errors.Add(
+                    new RegistrationError(
+                        "Email.Invalid",
+                        "El correo debe tener el formato usuario@dominio.com."));
             }
         }
 

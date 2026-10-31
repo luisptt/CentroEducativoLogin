@@ -110,8 +110,7 @@ export class UserRegistrationPage
         ) === true
   );
 
-  readonly registrationForm =
-    new FormGroup(
+  readonly registrationForm = new FormGroup(
       {
         nombres: new FormControl('', {
           nonNullable: true,
@@ -147,6 +146,18 @@ export class UserRegistrationPage
             Validators.maxLength(30),
             Validators.pattern(
               /^[0-9+() -]+$/
+            )
+          ]
+        }),
+
+        email: new FormControl('', {
+          nonNullable: true,
+          validators: [
+            Validators.required,
+            Validators.email,
+            Validators.maxLength(254),
+            Validators.pattern(
+              /^[A-Za-z0-9](?:[A-Za-z0-9._%+-]*[A-Za-z0-9])?@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$/
             )
           ]
         }),
@@ -226,8 +237,8 @@ export class UserRegistrationPage
       nombres: values.nombres.trim(),
       apellidos: values.apellidos.trim(),
       userName: values.userName.trim(),
-      phoneNumber:
-        values.phoneNumber.trim(),
+      phoneNumber: values.phoneNumber.trim(),
+      email: values.email.trim(),
       password: values.password,
       passwordConfirmation:
         values.passwordConfirmation,
@@ -250,6 +261,7 @@ export class UserRegistrationPage
           apellidos: '',
           userName: '',
           phoneNumber: '',
+          email: '',
           password: '',
           passwordConfirmation: '',
           role: 'Maestro'
@@ -271,7 +283,6 @@ export class UserRegistrationPage
 
         if (mappedError.status === 401) {
           this.authSession.clear();
-
           void this.router.navigateByUrl(
             '/login'
           );
@@ -363,6 +374,13 @@ export class UserRegistrationPage
     ).toFixed(2)} MB`;
   }
 
+  irAlListadoUsuarios(): void {
+
+    void this.router.navigateByUrl(
+      '/administration/users/list'
+    );
+  }
+
   private loadSession(): void {
     this.sessionLoading.set(true);
     this.error.set(null);
@@ -413,7 +431,7 @@ export class UserRegistrationPage
 
 function passwordsMatchValidator(
   control: AbstractControl
-): ValidationErrors | null {
+  ): ValidationErrors | null {
   const password =
     control.get('password')?.value;
 
@@ -429,4 +447,5 @@ function passwordsMatchValidator(
   return {
     passwordMismatch: true
   };
+
 }

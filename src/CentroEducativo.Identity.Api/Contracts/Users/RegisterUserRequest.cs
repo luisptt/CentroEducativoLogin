@@ -38,6 +38,19 @@ public sealed class RegisterUserRequest
             "El número telefónico no puede superar "
             + "30 caracteres.")]
     public string PhoneNumber { get; set; } = string.Empty;
+    [Required(
+    ErrorMessage = "El correo electrónico es obligatorio.")]
+    [EmailAddress(
+        ErrorMessage = "Ingresa un correo electrónico válido.")]
+    [RegularExpression(
+        @"^[A-Za-z0-9](?:[A-Za-z0-9._%+-]*[A-Za-z0-9])?@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$",
+        ErrorMessage =
+            "El correo debe tener el formato usuario@dominio.com.")]
+    [StringLength(
+        254,
+        ErrorMessage =
+            "El correo no puede superar 254 caracteres.")]
+    public string Email { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "La contraseña es obligatoria.")]
     [StringLength(

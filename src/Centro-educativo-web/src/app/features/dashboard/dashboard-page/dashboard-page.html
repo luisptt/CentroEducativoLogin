@@ -1,0 +1,102 @@
+<div class="dashboard-page">
+
+  <main class="dashboard-content">
+
+    @if (loading()) {
+      <section class="status-card">
+        Cargando sesión...
+      </section>
+    }
+
+    @else if (error()) {
+      <section class="status-card error-card">
+        No fue posible cargar la sesión.
+      </section>
+    }
+
+    @else if (currentSession()) {
+
+      <section class="welcome">
+        <div>
+          <p class="eyebrow">
+            Panel principal
+          </p>
+
+          <h2>
+            Bienvenido,
+            {{ currentSession()?.userName }}
+          </h2>
+
+          <p>
+            Selecciona una opción disponible
+            para tu rol.
+          </p>
+        </div>
+
+        <div class="role-card">
+          <span>Rol</span>
+
+          <strong>
+            {{ rolesText() }}
+          </strong>
+        </div>
+      </section>
+
+      <section class="modules-section">
+        <div class="section-heading">
+          <h2>
+            Módulos disponibles
+          </h2>
+
+          <p>
+            Las opciones mostradas dependen
+            de los permisos de tu cuenta.
+          </p>
+        </div>
+
+        <div class="modules-grid">
+
+          @for (
+            option of visibleOptions();
+            track option.title
+          ) {
+            <button
+              type="button"
+              class="module-card"
+              [class.module-disabled]="
+                !option.enabled
+              "
+              [disabled]="!option.enabled"
+              (click)="openOption(option)">
+
+              <div class="module-icon">
+                {{ option.title.charAt(0) }}
+              </div>
+
+              <div>
+                <h3>
+                  {{ option.title }}
+                </h3>
+
+                <p>
+                  {{ option.description }}
+                </p>
+
+                @if (!option.enabled) {
+                  <span class="coming-soon">
+                    Próximamente
+                  </span>
+                }
+              </div>
+
+            </button>
+          }
+
+        </div>
+      </section>
+
+    }
+
+  </main>
+
+</div>

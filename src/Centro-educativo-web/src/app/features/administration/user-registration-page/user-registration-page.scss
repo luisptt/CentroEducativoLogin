@@ -240,3 +240,46 @@ legend {
     padding: 1.25rem;
   }
 }
+
+/* Acceso al listado de usuarios */
+
+.acciones-usuarios {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 0 20px;
+}
+
+.boton-ver-usuarios {
+  background: #2c4ed8;
+  color: #ffffff;
+  border: 1px solid #2c4ed8;
+  border-radius: 8px;
+
+  padding: 11px 18px;
+
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.boton-ver-usuarios:hover {
+  background: #203db8;
+}
+
+.boton-ver-usuarios:focus-visible {
+  outline: 3px solid #93b4ff;
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .acciones-usuarios {
+    justify-content: stretch;
+  }
+
+  .boton-ver-usuarios {
+    width: 100%;
+  }
+}

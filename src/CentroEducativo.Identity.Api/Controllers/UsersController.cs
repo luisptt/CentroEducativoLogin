@@ -63,7 +63,8 @@ public sealed class UsersController : ControllerBase
             PasswordConfirmation:
                 request.PasswordConfirmation,
             Role: request.Role,
-            Document: request.Document);
+            Document: request.Document,
+            Email: request.Email.Trim());
 
         var result =
             await _userRegistrationService.RegisterAsync(
@@ -103,21 +104,16 @@ public sealed class UsersController : ControllerBase
                 + "sin devolver errores.");
         }
 
-        var isUserNameConflict =
-            errors.Any(
-                error =>
-                    string.Equals(
-                        error.Code,
-                        "UserName.AlreadyExists",
-                        StringComparison.Ordinal)
-                    || string.Equals(
-                        error.Code,
-                        "Identity.DuplicateUserName",
-                        StringComparison.Ordinal));
+        var isConflict = errors.Any(error =>
+            error.Code is
+                "UserName.AlreadyExists"
+                or "Identity.DuplicateUserName"
+                or "Email.AlreadyExists"
+                or "Identity.DuplicateEmail");
 
-        var statusCode = isUserNameConflict
-            ? StatusCodes.Status409Conflict
-            : StatusCodes.Status400BadRequest;
+                var statusCode = isConflict
+                    ? StatusCodes.Status409Conflict
+                    : StatusCodes.Status400BadRequest;
 
         var errorDictionary = errors
             .GroupBy(
@@ -136,10 +132,10 @@ public sealed class UsersController : ControllerBase
                 errorDictionary)
             {
                 Status = statusCode,
-                Title = isUserNameConflict
-                    ? "El nombre de usuario ya está registrado."
+                Title = isConflict
+                    ? "El usuario o correo electrónico ya está registrado."
                     : "Los datos del registro no son válidos.",
-                Type = isUserNameConflict
+                Type = isConflict
                     ? "https://www.rfc-editor.org/rfc/"
                       + "rfc9110.html#name-409-conflict"
                     : "https://www.rfc-editor.org/rfc/"
@@ -148,7 +144,7 @@ public sealed class UsersController : ControllerBase
             };
 
         problemDetails.Extensions["code"] =
-            isUserNameConflict
+            isConflict
                 ? "Registration.UserNameConflict"
                 : "Registration.ValidationFailed";
 

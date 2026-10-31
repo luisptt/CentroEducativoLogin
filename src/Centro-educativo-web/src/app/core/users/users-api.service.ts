@@ -49,6 +49,11 @@ export class UsersApiService {
     );
 
     body.append(
+      'Email',
+      request.email
+    );
+
+    body.append(
       'Password',
       request.password
     );

@@ -1,0 +1,147 @@
+<div class="app-shell">
+
+  <aside class="sidebar">
+
+    <div class="brand">
+      <span class="brand-small">
+        Centro Educativo
+      </span>
+
+      <strong>
+        Gestión Académica
+      </strong>
+    </div>
+
+    <nav class="navigation">
+
+      <a
+        routerLink="/dashboard"
+        routerLinkActive="active-link">
+        Panel principal
+      </a>
+
+      @if (
+        isAdministrator()
+        || isDirector()
+        || isSecretary()
+      ) {
+        <a
+          routerLink="/reports/attendance"
+          routerLinkActive="active-link">
+          Dashboard de asistencia
+        </a>
+      }
+
+      @if (isAdministrator()) {
+
+        <a
+          routerLink="/administration/users"
+          routerLinkActive="active-link">
+          Gestión de usuarios
+        </a>
+
+        <a
+          routerLink="/academic"
+          routerLinkActive="active-link">
+          Configuración académica
+        </a>
+
+        <span class="disabled-link">
+          Asistencia administrativa
+        </span>
+      }
+
+      @if (isDirector()) {
+
+        <span class="disabled-link">
+          Consultas académicas
+        </span>
+
+        <span class="disabled-link">
+          Asistencia
+        </span>
+
+        <span class="disabled-link">
+          Historial
+        </span>
+      }
+
+      @if (isSecretary()) {
+
+        <span class="disabled-link">
+          Solicitudes pendientes
+        </span>
+
+        <span class="disabled-link">
+          Correcciones
+        </span>
+
+        <span class="disabled-link">
+          Historial
+        </span>
+      }
+
+      @if (isTeacher()) {
+
+        <span class="disabled-link">
+          Mis clases
+        </span>
+
+        <span class="disabled-link">
+          Registrar asistencia
+        </span>
+
+        <span class="disabled-link">
+          Solicitar corrección
+        </span>
+
+        <span class="disabled-link">
+          Historial
+        </span>
+      }
+
+    </nav>
+
+  </aside>
+
+  <section class="main-area">
+
+    <header class="shell-header">
+
+      <div>
+        <span class="header-label">
+          Sistema de Gestión Académica
+        </span>
+
+        @if (!loading() && currentSession()) {
+          <strong>
+            {{ currentSession()?.userName }}
+          </strong>
+        }
+      </div>
+
+      <div class="session-actions">
+
+        @if (!loading() && currentSession()) {
+          <span class="role-badge">
+            {{ rolesText() }}
+          </span>
+        }
+
+        <button
+          type="button"
+          (click)="logout()">
+          Cerrar sesión
+        </button>
+
+      </div>
+
+    </header>
+
+    <main class="page-container">
+      <router-outlet />
+    </main>
+
+  </section>
+
+</div>

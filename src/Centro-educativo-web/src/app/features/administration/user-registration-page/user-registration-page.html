@@ -1,28 +1,5 @@
 <main class="administration-page">
-  <header class="topbar">
-    <div>
-      <p class="caption">Centro Educativo</p>
-      <h1>Administración de usuarios</h1>
-    </div>
-
-    <div class="session-actions">
-      @if (currentSession(); as session) {
-        <span>
-          {{ session.userName }}
-        </span>
-      }
-
-      <button
-        type="button"
-        class="logout-button"
-        (click)="logout()"
-      >
-        Cerrar sesión
-      </button>
-    </div>
-  </header>
-
-  <section class="content">
+    <section class="content">
     @if (sessionLoading()) {
       <section class="status-card">
         <p>Validando la sesión…</p>
@@ -86,6 +63,14 @@
           controlada por el backend.
         </p>
 
+        <div class="acciones-usuarios">
+          <button
+            type="button"
+            class="boton-ver-usuarios"
+            (click)="irAlListadoUsuarios()">
+            Ver usuarios registrados
+          </button>
+        </div>
         @if (error(); as currentError) {
           <section
             class="alert"
@@ -259,6 +244,32 @@
                 ) {
                   <small>
                     Ingresa un teléfono válido.
+                  </small>
+                }
+              </div>
+
+              <div class="field">
+
+                <label for="email">
+                  Correo electrónico
+                </label>
+
+                <input
+                  id="email"
+                  type="email"
+                  formControlName="email"
+                  maxlength="256"
+                  autocomplete="email"
+                  placeholder="usuario@ejemplo.com"
+                />
+
+                @if (
+                  registrationForm.controls.email.invalid &&
+                  registrationForm.controls.email.touched
+                ) {
+                  <small>
+                    Ingresa un correo válido con el formato
+                    usuario@dominio.com.
                   </small>
                 }
               </div>
