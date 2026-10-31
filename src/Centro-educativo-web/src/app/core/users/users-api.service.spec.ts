@@ -63,6 +63,7 @@ describe('UsersApiService', () => {
         apellidos: 'López Pérez',
         userName: 'ana.prueba',
         phoneNumber: '55555555',
+        email: 'maestro.prueba@example.com',
         password: 'ValidPassword123!',
         passwordConfirmation:
           'ValidPassword123!',

@@ -1,0 +1,331 @@
+<section class="directorio">
+
+  <header class="encabezado">
+    <div>
+      <h1>Usuarios registrados</h1>
+
+      <p>
+        Consulta las cuentas del Centro Educativo
+        y administra su estado.
+      </p>
+    </div>
+
+    <a
+      class="boton-principal"
+      routerLink="/administration/users">
+
+      Crear usuario
+    </a>
+  </header>
+
+  <div class="resumen">
+
+    <div class="indicador">
+        <span>Total de usuarios</span>
+
+        <strong>
+        {{
+            listadoDisponible()
+            ? usuarios().length
+            : '—'
+        }}
+        </strong>
+    </div>
+
+    <div class="indicador">
+        <span>Activos</span>
+
+        <strong>
+        {{
+            listadoDisponible()
+            ? totalActivos()
+            : '—'
+        }}
+        </strong>
+    </div>
+
+    <div class="indicador">
+        <span>Desactivados</span>
+
+        <strong>
+        {{
+            listadoDisponible()
+            ? totalInactivos()
+            : '—'
+        }}
+        </strong>
+    </div>
+
+    </div>
+
+  <section class="panel">
+
+    <h2>Listado de usuarios</h2>
+
+    <div class="filtros">
+
+      <label>
+        Buscar usuario
+
+        <input
+          type="search"
+          placeholder="Nombre o usuario"
+          [ngModel]="busqueda()"
+          (ngModelChange)="busqueda.set($event)"
+        />
+      </label>
+
+      <label>
+        Estado
+
+        <select
+          [ngModel]="filtroEstado()"
+          (ngModelChange)="filtroEstado.set($event)">
+
+          <option value="todos">Todos</option>
+          <option value="activos">Activos</option>
+          <option value="inactivos">
+            Desactivados
+          </option>
+
+        </select>
+      </label>
+
+      <button
+        type="button"
+        class="boton-secundario"
+        [disabled]="cargando()"
+        (click)="cargarUsuarios()">
+
+        Actualizar
+      </button>
+
+    </div>
+
+    @if (error()) {
+      <p class="mensaje-error" role="alert">
+        {{ error() }}
+      </p>
+    }
+
+    @if (exito()) {
+      <p class="mensaje-exito" role="status">
+        {{ exito() }}
+      </p>
+    }
+
+
+    @if (usuarioEditando(); as seleccionado) {
+
+      <section class="panel panel-correo">
+
+        <h3>Editar correo electrónico</h3>
+
+        <p class="descripcion-correo">
+          Usuario seleccionado:
+          <strong>{{ seleccionado.userName }}</strong>
+        </p>
+
+        <p class="descripcion-correo">
+          Correo actual:
+          {{ seleccionado.email || 'No registrado' }}
+        </p>
+
+        <form
+          (ngSubmit)="guardarCorreo()"
+          novalidate>
+
+          <label for="correoEdicion">
+            Nuevo correo electrónico
+
+            <input
+              id="correoEdicion"
+              name="correoEdicion"
+              type="email"
+              maxlength="254"
+              autocomplete="off"
+              placeholder="usuario@dominio.com"
+              [ngModel]="correoEditado()"
+              (ngModelChange)="correoEditado.set($event)"
+            />
+          </label>
+
+          <p class="descripcion-correo">
+            El correo actualizado quedará pendiente
+            de confirmación.
+          </p>
+
+          @if (errorCorreo()) {
+            <p class="mensaje-error" role="alert">
+              {{ errorCorreo() }}
+            </p>
+          }
+
+          <div class="acciones-correo">
+
+            <button
+              type="button"
+              class="boton-secundario"
+              [disabled]="guardandoCorreo()"
+              (click)="cancelarEdicionCorreo()">
+              Cancelar
+            </button>
+
+            <button
+              type="submit"
+              class="boton-principal"
+              [disabled]="guardandoCorreo() || desactivandoId() !== null">
+
+              {{
+                guardandoCorreo()
+                  ? 'Guardando...'
+                  : 'Guardar correo'
+              }}
+
+            </button>
+
+          </div>
+        </form>
+
+      </section>
+    }
+
+    @if (cargando()) {
+
+      <p>Cargando usuarios...</p>
+
+    } @else {
+
+      <div class="tabla-contenedor">
+
+        <table>
+          <thead>
+            <tr>
+              <th>Usuario</th>
+              <th>Nombre completo</th>
+              <th>Rol</th>
+              <th>Correo</th>
+              <th>Confirmación</th>
+              <th>MFA</th>
+              <th>Estado</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            @for (
+              usuario of usuariosFiltrados();
+              track usuario.id
+            ) {
+
+              <tr>
+                <td>{{ usuario.userName }}</td>
+
+                <td>
+                  {{ usuario.nombres }}
+                  {{ usuario.apellidos }}
+                </td>
+
+                <td>
+                  {{ usuario.roles.join(', ') || 'Sin rol' }}
+                </td>
+
+                <td>
+                  {{ usuario.email || 'No registrado' }}
+                </td>
+
+                <td>
+                  {{
+                    usuario.emailConfirmed
+                      ? 'Confirmado'
+                      : 'Pendiente'
+                  }}
+                </td>
+
+                <td>
+                  {{
+                    usuario.mfaConfigurado
+                      ? 'Configurado'
+                      : 'Pendiente'
+                  }}
+                </td>
+
+                <td>
+                  <span
+                    class="estado"
+                    [class.activo]="usuario.activo">
+
+                    {{
+                      usuario.activo
+                        ? 'Activo'
+                        : 'Desactivado'
+                    }}
+
+                  </span>
+                </td>
+                <td>
+                  <div class="acciones-usuario">
+
+                    @if (usuario.activo) {
+                      <button
+                        type="button"
+                        class="boton-secundario"
+                        [disabled]="guardandoCorreo() || desactivandoId() !== null"
+                        (click)="abrirEdicionCorreo(usuario)">
+                        Editar correo
+                      </button>
+                    }
+
+                    @if (usuario.activo && !esUsuarioActual(usuario)) {
+                      <button
+                        type="button"
+                        class="boton-peligro"
+                        [disabled]="desactivandoId() !== null || guardandoCorreo()"
+                        (click)="desactivar(usuario)">
+
+                        {{
+                          desactivandoId() === usuario.id
+                            ? 'Procesando...'
+                            : 'Desactivar'
+                        }}
+                      </button>
+
+                    } @else if (esUsuarioActual(usuario)) {
+                      <span class="no-disponible">
+                        Cuenta actual
+                      </span>
+
+                    } @else {
+                      <span class="no-disponible">
+                        —
+                      </span>
+                    }
+
+                  </div>
+                </td>
+
+
+              </tr>
+
+            } @empty {
+
+            <tr>
+                <td colspan="8">
+                    {{
+                    listadoDisponible()
+                        ? 'No se encontraron usuarios.'
+                        : 'No fue posible cargar el listado de usuarios.'
+                    }}
+                </td>
+            </tr>
+
+            }
+
+          </tbody>
+        </table>
+
+      </div>
+    }
+  </section>
+</section>

@@ -119,9 +119,10 @@ describe('UserRegistrationPage', () => {
         fixture.nativeElement as HTMLElement;
 
       expect(element.textContent)
-        .toContain(
-          'Administración de usuarios'
-        );
+        .toContain('Crear un usuario');
+
+      expect(element.textContent)
+        .toContain('Correo electrónico');
 
       expect(
         element.querySelector('form')
@@ -372,20 +373,14 @@ describe('UserRegistrationPage', () => {
 
   function fillValidForm(): void {
     component.registrationForm.setValue({
-      nombres:
-        'Usuario',
-      apellidos:
-        'Director Prueba',
-      userName:
-        'director.web.prueba',
-      phoneNumber:
-        '55555555',
-      password:
-        'ValidPassword123!',
-      passwordConfirmation:
-        'ValidPassword123!',
-      role:
-        'Director'
+      nombres: 'Usuario',
+      apellidos:'Director Prueba',
+      userName:'director.web.prueba',
+      phoneNumber:'55555555',
+      email: 'director.prueba@example.com',
+      password:'ValidPassword123!',
+      passwordConfirmation:'ValidPassword123!',
+      role:'Director'
     });
   }
 
