@@ -485,3 +485,12 @@ $RECYCLE.BIN/
 
 # User documents stored locally
 src/CentroEducativo.Identity.Api/App_Data/
+
+# Respaldos locales del proyecto
+/_patch_backups/
+/src/Centro-educativo-web/src/app/features/academic/academic-configuration-page/*.pre-*
+/src/Centro-educativo-web/proxy.conf.json.pre-*
+/src/CentroEducativo.Identity.Api/*.bak
+
+# Archivo temporal accidental
+/tatus --short
