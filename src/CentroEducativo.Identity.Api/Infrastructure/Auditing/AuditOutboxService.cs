@@ -72,9 +72,9 @@ public sealed class AuditOutboxService
                 256),
 
             ActorRole = TruncateOptional(
-                auditEvent.ActorRole ??
-                httpContext?.User.FindFirstValue(
-                    ClaimTypes.Role),
+                auditEvent.ActorRole
+                ?? httpContext?.User.FindFirstValue("role")
+                ?? httpContext?.User.FindFirstValue(ClaimTypes.Role),
                 100),
 
             BeforeJson = SerializeSnapshot(
