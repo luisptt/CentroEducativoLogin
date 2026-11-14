@@ -234,3 +234,11 @@ th {
     width: 100%;
   }
 }
+
+
+.acciones-usuarios {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem;
+}

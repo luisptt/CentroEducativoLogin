@@ -1,0 +1,45 @@
+<main>
+  @switch (modo) {
+    @case ('solicitud') { <h1>Olvidé mi contraseña</h1> }
+    @case ('cambio') { <h1>Restablecer contraseña</h1> }
+    @case ('mfa') { <h1>Autorizar reemplazo de MFA</h1> }
+    @default { <h1>Confirmar correo</h1> }
+  }
+  @if (mensaje()) { <p role="status">{{ mensaje() }}</p> }
+  @if (error()) { <p role="alert">{{ error() }}</p> }
+  @if (codigoEmitido()) {
+    <p>Entrega este código al usuario por el canal en el que verificaste su identidad.</p>
+    <p class="codigo"><strong>{{ codigoEmitido() }}</strong></p>
+    <p>Vencimiento UTC {{ vence() }}</p>
+  }
+  @if ((modo === 'cambio' || modo === 'confirmar') && !enlaceValido) {
+    <p>Abre el enlace completo recibido por correo.</p>
+  } @else if (!mensaje() || modo === 'mfa') {
+    <form (ngSubmit)="enviar()" #formulario="ngForm" autocomplete="off">
+      @if (modo === 'solicitud') {
+        <label>Correo registrado <input type="email" name="email" [(ngModel)]="email" required email maxlength="256" autocomplete="email"></label>
+      }
+      @if (modo === 'mfa') {
+        <p>Verifica la identidad del usuario antes de autorizar el cambio.</p>
+        <label>Nombre de usuario <input name="nombre" [(ngModel)]="nombre" required maxlength="256"></label>
+        <label>Motivo <textarea name="motivo" [(ngModel)]="motivo" required maxlength="500"></textarea></label>
+        <label>Tu contraseña de administrador <input type="password" name="clave" [(ngModel)]="clave" required maxlength="128" autocomplete="current-password"></label>
+        <label>Código de tu autenticador <input name="totp" [(ngModel)]="totp" required pattern="[0-9]{6}" inputmode="numeric" autocomplete="one-time-code"></label>
+      }
+      @if (modo === 'cambio') {
+        <label>Nueva contraseña <input type="password" name="clave" [(ngModel)]="clave" required minlength="12" maxlength="128" autocomplete="new-password"></label>
+        <label>Repite la contraseña <input type="password" name="repetir" [(ngModel)]="repetir" required autocomplete="new-password"></label>
+      }
+      <button type="submit" [disabled]="ocupado() || formulario.invalid">
+        @switch (modo) {
+          @case ('solicitud') { Enviar instrucciones }
+          @case ('cambio') { Guardar contraseña }
+          @case ('mfa') { Autorizar reemplazo }
+          @case ('correo') { Enviar confirmación }
+          @default { Confirmar correo }
+        }
+      </button>
+    </form>
+  }
+  <a [routerLink]="modo === 'mfa' ? '/administration/users/list' : modo === 'correo' ? '/dashboard' : '/login'">Volver</a>
+</main>

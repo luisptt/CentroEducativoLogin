@@ -1,3 +1,4 @@
+import { HttpClient } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
 import {
   Component,
@@ -185,6 +186,9 @@ export class LoginPage implements OnDestroy {
     })
   });
 
+  private readonly recoveryHttp = inject(HttpClient);
+  readonly recoveryCode = new FormControl('', { nonNullable: true });
+
   submitPassword(): void {
     if (this.busy()) {
       return;
@@ -203,11 +207,21 @@ export class LoginPage implements OnDestroy {
     this.beginRequest();
     this.session.clear();
 
-    this.authenticationApi
-      .passwordLogin(
-        this.passwordForm.getRawValue()
-      )
-      .pipe(
+    const { userName, password } = this.passwordForm.getRawValue();
+    const codigo = this.recoveryCode.value.trim();
+    this.recoveryCode.reset();
+
+    const request = codigo
+      ? this.recoveryHttp.post<{
+          challengePurpose: 'setupAuthenticator';
+          challengeToken: string;
+          challengeExpiresAtUtc: string;
+        }>('/api/authentication/mfa-recovery/redeem', {
+          usuario: userName, contrasena: password, codigo
+        })
+      : this.authenticationApi.passwordLogin({ userName, password });
+
+    request.pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => this.busy.set(false))
       )

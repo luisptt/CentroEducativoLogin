@@ -17,6 +17,15 @@ interface StaffRow {
   version: string | null;
 }
 
+interface FilaPuntualidad {
+  usuarioId: string;
+  usuario: string;
+  cargo: string | null;
+  horaEntrada: string | null;
+  estado: string | null;
+  puntualidad: string;
+}
+
 interface EntryResult {
   registro: { Fecha: string; HoraEntrada: string; Estado: string };
 }
@@ -34,7 +43,7 @@ export class AttendanceStaffPage implements OnInit {
   private readonly url = '/api/attendance/staff';
 
   readonly roles = signal<string[]>([]);
-  readonly maestro = computed(() => this.roles().includes('Maestro'));
+  readonly puedeMarcar = computed(() => this.gestor() || this.roles().includes('Maestro'));
   readonly administrador = computed(() => this.roles().includes('Administrador'));
   readonly gestor = computed(() => this.administrador() ||
     this.roles().some(role => role === 'Director' || role === 'Secretaria'));
@@ -51,6 +60,38 @@ export class AttendanceStaffPage implements OnInit {
   horaEntrada = '';
   observacion = '';
   motivo = '';
+
+  readonly puedeVerPuntualidad = computed(() =>
+    this.roles().some(rol => rol === 'Director' || rol === 'Administrador')
+  );
+  readonly filasPuntualidad = signal<FilaPuntualidad[] | null>(null);
+  readonly categorias = ['A tiempo', 'Tardanza', 'Sin marcaje', 'Ausente', 'Permiso', 'Sin ficha'];
+  readonly totalesPuntualidad = computed(() => {
+    const conteo = new Map<string, number>(this.categorias.map(categoria => [categoria, 0]));
+    for (const fila of this.filasPuntualidad() ?? []) {
+      conteo.set(fila.puntualidad, (conteo.get(fila.puntualidad) ?? 0) + 1);
+    }
+    return conteo;
+  });
+
+  readonly hoyPuntualidad = new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'America/Guatemala'
+  }).format(new Date());
+
+  fechaPuntualidad = this.hoyPuntualidad;
+  fechaPuntualidadConsultada = '';
+
+  consultarPuntualidad(): void {
+    if (!this.puedeVerPuntualidad() || this.busy() || !this.fechaPuntualidad) return;
+    const fecha = this.fechaPuntualidad;
+    this.filasPuntualidad.set(null);
+    this.run(this.http.get<FilaPuntualidad[]>(this.url + '/punctuality', {
+      params: { fecha }
+    }), filas => {
+      this.fechaPuntualidadConsultada = fecha;
+      this.filasPuntualidad.set(filas);
+    });
+  }
 
   ngOnInit(): void {
     this.run(this.session.getCurrentSession(), session => {

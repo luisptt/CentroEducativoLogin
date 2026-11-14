@@ -1,0 +1,61 @@
+<main>
+  <a routerLink="/dashboard">Volver al panel</a>
+  <h1>Consultas académicas</h1>
+  <form class="filtros" (ngSubmit)="consultar()">
+    <label>Fecha de clase
+      <input type="date" name="fecha" [(ngModel)]="fecha" [max]="hoy" [disabled]="ocupado()" required>
+    </label>
+    <button type="submit" [disabled]="ocupado() || !fecha">Consultar sesiones</button>
+  </form>
+
+  @if (ocupado()) { <p role="status">Consultando sesiones…</p> }
+  @if (error()) { <p role="alert">{{ error() }}</p> }
+
+  @if (fechaConsultada()) {
+    <h2>Sesiones del {{ fechaConsultada() }}</h2>
+    @if (sesiones().length) {
+      <div class="filtros">
+        <label>Maestro
+          <select [ngModel]="maestro()" (ngModelChange)="maestro.set($event)">
+            <option [ngValue]="null">Todos</option>
+            @for (opcion of maestros(); track opcion[0]) {
+              <option [ngValue]="opcion[0]">{{ opcion[1] }}</option>
+            }
+          </select>
+        </label>
+        <label>Clase
+          <select [ngModel]="clase()" (ngModelChange)="clase.set($event)">
+            <option [ngValue]="null">Todas</option>
+            @for (opcion of clases(); track opcion[0]) {
+              <option [ngValue]="opcion[0]">{{ opcion[1] }}</option>
+            }
+          </select>
+        </label>
+      </div>
+    }
+    @for (sesion of visibles(); track sesion.sesionClaseId) {
+      <details>
+        <summary>
+          {{ sesion.curso }} · {{ sesion.grado }} · {{ sesion.seccion }} · {{ sesion.estado }}
+        </summary>
+        <p>Maestro {{ sesion.maestro }} · Bloque {{ sesion.horarioCursoId }}</p>
+        <h3>Actividades</h3>
+        <ul>
+          @for (actividad of sesion.actividades ?? []; track actividad.actividadId) {
+            <li><strong>{{ actividad.titulo }}</strong> · {{ actividad.tipo }}
+              @if (actividad.descripcion) { · {{ actividad.descripcion }} }
+            </li>
+          } @empty { <li>Sin actividades registradas.</li> }
+        </ul>
+        <h3>Incidencias</h3>
+        <ul>
+          @for (incidencia of sesion.incidencias ?? []; track incidencia.incidenciaId) {
+            <li><strong>{{ incidencia.alcance }}</strong> · {{ incidencia.descripcion }}</li>
+          } @empty { <li>Sin incidencias registradas.</li> }
+        </ul>
+      </details>
+    } @empty {
+      <p>{{ sesiones().length ? 'No hay sesiones con los filtros elegidos.' : 'No hay sesiones registradas para esta fecha.' }}</p>
+    }
+  }
+</main>

@@ -116,6 +116,17 @@
         >
           {{ busy() ? 'Validando…' : 'Continuar' }}
         </button>
+        <div class="acciones-recuperacion">
+          <a routerLink="/olvide-mi-contrasena">Olvidé mi contraseña</a>
+          <details>
+            <summary>Tengo un código de reemplazo de MFA</summary>
+            <div class="field">
+              <label for="recoveryCode">Código entregado por Administración</label>
+              <input id="recoveryCode" [formControl]="recoveryCode"
+                maxlength="48" autocomplete="off" spellcheck="false">
+            </div>
+          </details>
+        </div>
       </form>
     }
 

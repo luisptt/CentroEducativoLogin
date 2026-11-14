@@ -18,6 +18,24 @@ export const routes: Routes = [
   // ==========================================
 
   {
+    path: 'olvide-mi-contrasena',
+    data: { modo: 'solicitud' },
+    loadComponent: () => import('./features/authentication/recuperacion-page/recuperacion-page')
+      .then(m => m.RecuperacionPage)
+  },
+  {
+    path: 'restablecer-contrasena',
+    data: { modo: 'cambio' },
+    loadComponent: () => import('./features/authentication/recuperacion-page/recuperacion-page')
+      .then(m => m.RecuperacionPage)
+  },
+  {
+    path: 'confirmar-correo',
+    data: { modo: 'confirmar' },
+    loadComponent: () => import('./features/authentication/recuperacion-page/recuperacion-page')
+      .then(m => m.RecuperacionPage)
+  },
+  {
     path: 'login',
 
     loadComponent: () =>
@@ -91,6 +109,13 @@ export const routes: Routes = [
           .then(module => module.AlumnosPorGradoPage)
       },
       {
+        path: 'academic/queries',
+        canActivate: [roleGuard],
+        data: { roles: ['Director'] },
+        loadComponent: () => import('./features/academic/consultas-academicas-page/consultas-academicas-page')
+          .then(module => module.ConsultasAcademicasPage)
+      },
+      {
         path: 'dashboard',
 
         loadComponent: () =>
@@ -126,6 +151,19 @@ export const routes: Routes = [
       },
 
       // LISTADO DE USUARIOS
+      {
+        path: 'administration/mfa-recovery',
+        canActivate: [roleGuard],
+        data: { roles: ['Administrador'], modo: 'mfa' },
+        loadComponent: () => import('./features/authentication/recuperacion-page/recuperacion-page')
+          .then(m => m.RecuperacionPage)
+      },
+      {
+        path: 'account/confirmar-correo',
+        data: { modo: 'correo' },
+        loadComponent: () => import('./features/authentication/recuperacion-page/recuperacion-page')
+          .then(m => m.RecuperacionPage)
+      },
       {
         path: 'administration/users/list',
 

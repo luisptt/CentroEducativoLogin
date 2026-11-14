@@ -52,3 +52,21 @@ th, td { border-bottom: 1px solid #d4dce6; padding: .6rem; vertical-align: top; 
   outline: 2px solid #2259a5;
   outline-offset: 2px;
 }
+
+.puntualidad {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid #d4dce6;
+}
+
+.totales-puntualidad {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+}
+
+.totales-puntualidad dd {
+  margin: .25rem 0 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+}

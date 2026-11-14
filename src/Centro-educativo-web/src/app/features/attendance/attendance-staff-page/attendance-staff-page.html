@@ -5,7 +5,7 @@
   @if (error()) { <p role="alert">{{ error() }}</p> }
   @if (message()) { <p role="status">{{ message() }}</p> }
 
-  @if (maestro()) {
+  @if (puedeMarcar()) {
     <button type="button" (click)="markEntry()" [disabled]="busy()">Marcar mi entrada de hoy</button>
   }
 
@@ -85,4 +85,53 @@
       }
     }
   }
+  @if (puedeVerPuntualidad()) {
+    <section class="puntualidad" aria-labelledby="titulo-puntualidad">
+      <h2 id="titulo-puntualidad">Puntualidad del personal</h2>
+      <p>Entrada a tiempo hasta las 07:00:00, hora de Guatemala.</p>
+      <form (ngSubmit)="consultarPuntualidad()">
+        <label>
+          Fecha del tablero
+          <input type="date" name="fechaPuntualidad" [(ngModel)]="fechaPuntualidad"
+            [max]="hoyPuntualidad" [disabled]="busy()" required>
+        </label>
+        <button type="submit" [disabled]="busy() || !fechaPuntualidad">Consultar puntualidad</button>
+      </form>
+
+      @if (filasPuntualidad(); as filas) {
+        <h3>Resultados del {{ formatDate(fechaPuntualidadConsultada) }}</h3>
+        <dl class="totales-puntualidad">
+          @for (categoria of categorias; track categoria) {
+            <div>
+              <dt>{{ categoria === 'Sin ficha' ? 'Sin ficha institucional' : categoria }}</dt>
+              <dd>{{ totalesPuntualidad().get(categoria) ?? 0 }}</dd>
+            </div>
+          }
+        </dl>
+        @if (filas.length) {
+          <div class="table">
+            <table>
+              <thead>
+                <tr><th>Usuario</th><th>Cargo</th><th>Entrada</th><th>Estado</th><th>Puntualidad</th></tr>
+              </thead>
+              <tbody>
+                @for (fila of filas; track fila.usuarioId) {
+                  <tr>
+                    <td>{{ fila.usuario }}</td>
+                    <td>{{ fila.cargo ?? '—' }}</td>
+                    <td>{{ fila.horaEntrada ?? '—' }}</td>
+                    <td>{{ fila.estado ?? '—' }}</td>
+                    <td>{{ fila.puntualidad === 'Sin ficha' ? 'Sin ficha institucional' : fila.puntualidad }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <p>Sin cuentas activas para mostrar.</p>
+        }
+      }
+    </section>
+  }
+
 </main>

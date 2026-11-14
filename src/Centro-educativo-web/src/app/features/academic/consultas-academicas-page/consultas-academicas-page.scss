@@ -1,0 +1,7 @@
+main { max-width: 72rem; margin: 0 auto; padding: 1.5rem; }
+.filtros { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin-block: 1rem; }
+label { display: grid; gap: .25rem; max-width: 100%; }
+input, select, button { font: inherit; padding: .4rem .6rem; max-width: 100%; }
+details { margin-block: .75rem; padding: .8rem; border: 1px solid #d4dce6; border-radius: .5rem; }
+summary { cursor: pointer; font-weight: 600; }
+[role='alert'] { color: #a52626; }

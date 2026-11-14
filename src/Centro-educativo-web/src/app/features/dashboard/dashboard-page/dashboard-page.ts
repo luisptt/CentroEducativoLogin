@@ -87,6 +87,13 @@ export class DashboardPage implements OnInit {
         enabled: true
       },
       {
+        title: 'Consultas académicas',
+        description: 'Consultar sesiones, actividades e incidencias por fecha, maestro y clase.',
+        route: '/academic/queries',
+        roles: ['Director'],
+        enabled: true
+      },
+      {
         title: 'Alumnos por grado',
         description: 'Consultar matrículas y encargados por ciclo, grado y sección.',
         route: '/academic/students-by-grade',
@@ -125,17 +132,6 @@ export class DashboardPage implements OnInit {
         route: '/attendance/staff',
         roles: ['Administrador', 'Director', 'Secretaria', 'Maestro'],
         enabled: true
-      },
-      {
-        title: 'Consultas académicas',
-        description:
-          'Consultar información académica y asistencia.',
-        route: '/academic/queries',
-        roles: [
-          'Administrador',
-          'Director'
-        ],
-        enabled: false
       },
       {
         title: 'Solicitudes pendientes',

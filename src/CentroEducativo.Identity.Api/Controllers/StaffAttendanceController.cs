@@ -60,10 +60,102 @@ public sealed class StaffAttendanceController(IConfiguration configuration) : Co
         return Ok(result);
     }
 
+    [HttpGet("punctuality")]
+    [Authorize(Roles = ApplicationRoles.Director + "," + ApplicationRoles.Administrator)]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public async Task<IActionResult> Puntualidad(DateOnly fecha, CancellationToken cancellationToken)
+    {
+        var hoy = DateOnly.FromDateTime(DateTime.UtcNow.AddHours(-6));
+        if (fecha == default || fecha > hoy)
+            return BadRequest(new { message = "Seleccione una fecha válida y no futura." });
+
+        var actorId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
+        if (!Guid.TryParse(actorId, out var actor))
+            return Unauthorized();
+
+        await using var connection = await OpenConnection(cancellationToken);
+        await using var command = connection.CreateCommand();
+        command.CommandText = """
+            IF NOT EXISTS (
+                SELECT 1
+                FROM dbo.Usuarios AS u
+                JOIN dbo.UsuarioRoles AS ur ON ur.UserId = u.Id
+                JOIN dbo.Roles AS r ON r.Id = ur.RoleId
+                WHERE u.Id = @Actor AND u.Activo = 1
+                  AND ((@Director = 1 AND r.Name = N'Director')
+                    OR (@Administrador = 1 AND r.Name = N'Administrador'))
+            )
+            BEGIN
+                SELECT CAST(0 AS bit);
+                RETURN;
+            END;
+
+            SELECT CAST(1 AS bit);
+
+            SELECT u.Id, u.UserName, c.Codigo,
+                   CONVERT(varchar(8), a.HoraEntrada, 108) AS HoraEntrada,
+                   a.Estado,
+                   CASE
+                       WHEN a.Estado = 'AUSENTE' THEN 'Ausente'
+                       WHEN a.Estado = 'PERMISO' THEN 'Permiso'
+                       WHEN a.HoraEntrada <= CAST('07:00:00' AS time(0)) THEN 'A tiempo'
+                       WHEN a.HoraEntrada > CAST('07:00:00' AS time(0)) THEN 'Tardanza'
+                       WHEN pi.PersonalId IS NULL OR pi.Activo = 0 OR c.Activo = 0 THEN 'Sin ficha'
+                       ELSE 'Sin marcaje'
+                   END AS Puntualidad
+            FROM dbo.Usuarios AS u
+            LEFT JOIN dbo.PersonalInstitucional AS pi ON pi.UsuarioId = u.Id
+                AND pi.FechaIngreso <= @Fecha
+                AND (pi.FechaEgreso IS NULL OR pi.FechaEgreso >= @Fecha)
+            LEFT JOIN dbo.Cargo AS c ON c.CargoId = pi.CargoId
+            LEFT JOIN dbo.AsistenciaPersonal AS a ON a.PersonalId = pi.PersonalId AND a.Fecha = @Fecha
+            WHERE u.Activo = 1
+              AND EXISTS (
+                  SELECT 1
+                  FROM dbo.UsuarioRoles AS ur
+                  JOIN dbo.Roles AS r ON r.Id = ur.RoleId
+                  WHERE ur.UserId = u.Id
+                    AND r.Name IN (N'Maestro', N'Secretaria', N'Director', N'Administrador')
+              )
+            ORDER BY u.UserName, u.Id;
+            """;
+
+        command.Parameters.Add("@Actor", SqlDbType.UniqueIdentifier).Value = actor;
+        command.Parameters.Add("@Fecha", SqlDbType.Date).Value = fecha.ToDateTime(TimeOnly.MinValue);
+        command.Parameters.Add("@Director", SqlDbType.Bit).Value = User.IsInRole(ApplicationRoles.Director);
+        command.Parameters.Add("@Administrador", SqlDbType.Bit).Value = User.IsInRole(ApplicationRoles.Administrator);
+
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        if (!await reader.ReadAsync(cancellationToken) || !reader.GetBoolean(0))
+            return Forbid();
+
+        var filas = new List<object>();
+        await reader.NextResultAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            filas.Add(new
+            {
+                usuarioId = reader.GetGuid(0),
+                usuario = reader.GetString(1),
+                cargo = reader.IsDBNull(2) ? null : reader.GetString(2),
+                horaEntrada = reader.IsDBNull(3) ? null : reader.GetString(3),
+                estado = reader.IsDBNull(4) ? null : reader.GetString(4),
+                puntualidad = reader.GetString(5)
+            });
+        }
+
+        return Ok(filas);
+    }
+
     [HttpPost("entry")]
-    [Authorize(Roles = ApplicationRoles.Teacher)]
-    public Task<IActionResult> Entry(CancellationToken cancellationToken) =>
-        Write(ApplicationRoles.Teacher, "MARCAR_ENTRADA", null, cancellationToken);
+    [Authorize(Roles = Managers + "," + ApplicationRoles.Teacher)]
+    public Task<IActionResult> Entry(CancellationToken cancellationToken)
+    {
+        var role = User.IsInRole(ApplicationRoles.Teacher)
+            ? ApplicationRoles.Teacher
+            : ManagerRole();
+        return Write(role, "MARCAR_ENTRADA", null, cancellationToken);
+    }
 
     [HttpPost("register")]
     [Authorize(Roles = ApplicationRoles.Administrator)]
