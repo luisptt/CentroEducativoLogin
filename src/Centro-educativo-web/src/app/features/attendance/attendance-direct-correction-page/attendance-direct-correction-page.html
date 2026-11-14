@@ -1,0 +1,73 @@
+<main>
+  <a routerLink="/dashboard">Volver al panel</a>
+  <h1>Corrección directa de asistencia</h1>
+
+  <form class="busqueda" (ngSubmit)="buscar()">
+    <label>
+      Fecha de asistencia
+      <span class="calendario">
+        <input type="date" name="fecha" [(ngModel)]="fecha"
+          (ngModelChange)="cambiarBusqueda()" [max]="hoy" [disabled]="ocupado()" required>
+        <span class="fecha-visible" aria-hidden="true">{{ fechaVisible(fecha) }} ▾</span>
+      </span>
+    </label>
+    <label>
+      ID de asistencia
+      <input type="number" name="asistenciaId" [(ngModel)]="asistenciaId"
+        (ngModelChange)="cambiarBusqueda()" [disabled]="ocupado()" min="1" step="1" required>
+    </label>
+    <button type="submit" [disabled]="ocupado()">Consultar</button>
+  </form>
+
+  @if (ocupado()) { <p role="status">Procesando…</p> }
+  @if (mensaje()) { <p role="status">{{ mensaje() }}</p> }
+  @if (error()) { <p role="alert">{{ error() }}</p> }
+
+  @if (registro(); as actual) {
+    <section>
+      <h2>{{ actual.estudiante }}</h2>
+      <p>{{ fechaVisible(actual.fecha) }} · Asistencia {{ actual.asistenciaEstudianteId }} · {{ actual.estado }}</p>
+
+      <form class="correccion" (ngSubmit)="guardar()">
+        <label>
+          Estado
+          <select name="estado" [(ngModel)]="estado" [disabled]="ocupado()">
+            @for (opcion of estados; track opcion) {
+              <option [value]="opcion">{{ opcion.replaceAll('_', ' ') }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          Observación
+          <textarea name="observacion" [(ngModel)]="observacion" maxlength="500"
+            [required]="estado === 'AUSENCIA_JUSTIFICADA'" [disabled]="ocupado()"></textarea>
+        </label>
+        <label>
+          Motivo de la corrección
+          <textarea name="motivo" [(ngModel)]="motivo" maxlength="500" required
+            [disabled]="ocupado()"></textarea>
+        </label>
+        <button type="submit" [disabled]="ocupado() || !motivo.trim()
+          || (estado === 'AUSENCIA_JUSTIFICADA' && !observacion.trim())">Guardar corrección</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Historial de correcciones directas</h2>
+      <ul>
+        @for (item of actual.historial; track item.correccionDirectaId) {
+          <li>
+            <strong>{{ item.estadoAnterior }} → {{ item.estadoNuevo }}</strong>
+            · {{ item.corregidoEnUtc | date:'dd/MM/yyyy HH:mm:ss':'-0600' }}
+            <p>Motivo: {{ item.motivo }}</p>
+            <p>Observación anterior: {{ item.observacionAnterior ?? '—' }}</p>
+            <p>Observación nueva: {{ item.observacionNueva ?? '—' }}</p>
+            <p>Ejecutó: {{ item.ejecutadoPor }} · Autorizó: {{ item.autorizadoPor }}</p>
+          </li>
+        } @empty {
+          <li>Sin correcciones directas.</li>
+        }
+      </ul>
+    </section>
+  }
+</main>

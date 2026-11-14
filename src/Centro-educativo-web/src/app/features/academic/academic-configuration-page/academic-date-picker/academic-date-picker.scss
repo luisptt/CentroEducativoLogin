@@ -1,0 +1,66 @@
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.date-picker-field {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.date-picker-display {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 0.65rem 2.7rem 0.65rem 0.75rem;
+  border: 1px solid #bac8d8;
+  border-radius: 0.55rem;
+  background: #fff;
+  color: #243446;
+  font: inherit;
+  cursor: pointer;
+}
+
+.date-picker-display:focus-visible {
+  outline: 2px solid #285987;
+  outline-offset: 2px;
+}
+
+.date-picker-button {
+  position: absolute;
+  top: 50%;
+  right: 0.35rem;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: #243446;
+  cursor: pointer;
+}
+
+.date-picker-button:hover {
+  background: #edf2f8;
+}
+
+.date-picker-button:disabled,
+.date-picker-display:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.date-picker-native {
+  position: absolute;
+  right: 8px;
+  bottom: 4px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}

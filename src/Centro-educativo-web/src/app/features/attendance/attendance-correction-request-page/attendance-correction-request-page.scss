@@ -1,0 +1,274 @@
+:host {
+  display: block;
+}
+
+.correction-page {
+  display: grid;
+  gap: 1.2rem;
+  color: #26364a;
+}
+
+.page-heading h1 {
+  margin: 0.3rem 0 0.6rem;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+}
+
+.page-heading p:last-child {
+  margin: 0;
+  color: #63788c;
+  line-height: 1.6;
+}
+
+.eyebrow {
+  margin: 0;
+  color: #4a7291;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.panel {
+  padding: 1.4rem;
+  border: 1px solid #dce5ee;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.panel h2 {
+  margin: 0 0 1.2rem;
+  font-size: 1.13rem;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 1rem;
+}
+
+.secondary-section {
+  margin-top: 1.2rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid #e6edf3;
+}
+
+.field {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.field label {
+  color: #4e6580;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+input,
+select,
+textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid #c8d7e3;
+  border-radius: 7px;
+  background: #fff;
+  color: #26364a;
+  font: inherit;
+}
+
+textarea {
+  resize: vertical;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid #9bc2df;
+  outline-offset: 1px;
+}
+
+.field small,
+.helper {
+  color: #667b8f;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.helper {
+  margin: 0.1rem 0 0;
+}
+
+.action-field {
+  padding-bottom: 1rem;
+}
+
+button {
+  cursor: pointer;
+  font: inherit;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.primary-button {
+  padding: 0.76rem 1.1rem;
+  border: 1px solid #2d6085;
+  border-radius: 7px;
+  background: #326d96;
+  color: #fff;
+  font-weight: 700;
+}
+
+.primary-button:hover:not(:disabled) {
+  background: #285977;
+}
+
+.record-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1.25rem;
+  padding: 1rem;
+  border: 1px solid #e1eaf2;
+  border-radius: 8px;
+  background: #f7fafc;
+}
+
+.record-summary div {
+  display: grid;
+  gap: 0.3rem;
+  overflow-wrap: anywhere;
+}
+
+.record-summary span {
+  color: #62778a;
+  font-size: 0.79rem;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 1.2rem;
+}
+
+.actions a {
+  color: #326d96;
+  font-weight: 700;
+}
+
+.alert {
+  padding: 1rem;
+  border-radius: 8px;
+  line-height: 1.55;
+}
+
+.alert p {
+  margin: 0.6rem 0 0;
+}
+
+.error {
+  background: #fff0f0;
+  color: #922c2c;
+}
+
+.success {
+  margin-top: 1.2rem;
+  background: #eaf6ef;
+  color: #23633e;
+}
+
+.empty-message {
+  margin: 0;
+  padding: 0.8rem 0;
+  color: #62778a;
+}
+
+@media (max-width: 720px) {
+  .form-grid,
+  .record-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .panel {
+    padding: 1rem;
+  }
+
+  .action-field {
+    padding-bottom: 0;
+  }
+}
+
+/* ==========================================
+   FECHA DD/MM/YYYY CON CALENDARIO
+========================================== */
+
+.fecha-control {
+  position: relative;
+  width: 100%;
+}
+
+.fecha-control > input[type="text"] {
+  padding-right: 3.5rem;
+}
+
+.boton-calendario {
+  position: absolute;
+  top: 50%;
+  right: 0.5rem;
+  transform: translateY(-50%);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 2.5rem;
+  height: 2.5rem;
+
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+
+  background: transparent;
+  color: #326589;
+
+  cursor: pointer;
+}
+
+.boton-calendario:hover:not(:disabled) {
+  background: #eef3f8;
+}
+
+.boton-calendario:focus-visible {
+  outline: 2px solid #326589;
+  outline-offset: 2px;
+}
+
+.boton-calendario:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.calendario-nativo {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+
+  opacity: 0;
+  pointer-events: none;
+}
+
+.fecha-ayuda {
+  color: #62778a;
+  font-size: 0.78rem;
+}

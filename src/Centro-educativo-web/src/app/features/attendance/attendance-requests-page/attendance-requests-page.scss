@@ -1,0 +1,304 @@
+:host {
+  display: block;
+}
+
+.requests-page {
+  width: 100%;
+  max-width: 1450px;
+  margin: 0 auto;
+  padding: 24px;
+  color: #243247;
+}
+
+.page-header,
+.header-actions,
+.panel-heading,
+.request-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.page-header {
+  align-items: flex-start;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+h1, h2, h3, p {
+  margin-top: 0;
+}
+
+h1 {
+  font-size: 1.8rem;
+  margin-bottom: 8px;
+}
+
+h2 {
+  font-size: 1.15rem;
+}
+
+h3 {
+  font-size: 1rem;
+  margin: 24px 0 12px;
+}
+
+.eyebrow {
+  color: #536b8e;
+  font-size: .8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  margin-bottom: 8px;
+}
+
+.header-actions {
+  flex-wrap: wrap;
+}
+
+.requests-layout {
+  display: grid;
+  grid-template-columns: minmax(250px, 340px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.panel,
+.empty-state {
+  background: #ffffff;
+  border: 1px solid #dce4ed;
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 44px 20px;
+  color: #506077;
+}
+
+.empty-state.small {
+  padding: 40px 12px;
+}
+
+.counter,
+.pending-label,
+.state-label {
+  border-radius: 20px;
+  padding: 4px 9px;
+  font-size: .78rem;
+  font-weight: 600;
+}
+
+.counter {
+  background: #e5edf8;
+}
+
+.pending-label {
+  background: #fff3d7;
+  color: #8a5800;
+}
+
+.state-label {
+  background: #eef3f9;
+  color: #2e4d73;
+  display: inline-block;
+}
+
+.request-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.request-card {
+  width: 100%;
+  text-align: left;
+  background: #f8fafc;
+  border: 1px solid #d9e3ef;
+  border-radius: 9px;
+  padding: 14px;
+  cursor: pointer;
+  color: inherit;
+}
+
+.request-card:hover,
+.request-card.selected {
+  background: #edf4ff;
+  border-color: #6188b6;
+}
+
+.request-group,
+.request-meta {
+  display: block;
+  margin-top: 8px;
+}
+
+.request-group {
+  font-weight: 600;
+}
+
+.request-meta {
+  font-size: .86rem;
+  color: #5d6c7f;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 20px 0;
+}
+
+.summary-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  background: #f7f9fc;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.summary-grid span {
+  font-size: .78rem;
+  color: #5b6b80;
+}
+
+.reason {
+  padding: 14px;
+  background: #f7f9fc;
+  border-radius: 8px;
+}
+
+.reason p {
+  margin: 7px 0 0;
+  white-space: pre-wrap;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .88rem;
+}
+
+th, td {
+  padding: 12px 10px;
+  border-bottom: 1px solid #e1e8f0;
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  background: #f7f9fc;
+}
+
+.approval-section {
+  margin-top: 24px;
+  padding-top: 8px;
+  border-top: 1px solid #dce4ed;
+}
+
+.approval-section > label:not(.checkbox-line) {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 9px;
+}
+
+textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #bdcadb;
+  border-radius: 8px;
+  font: inherit;
+  resize: vertical;
+}
+
+.checkbox-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 18px 0;
+  cursor: pointer;
+}
+
+.checkbox-line input {
+  margin-top: 3px;
+}
+
+.primary-button,
+.secondary-button {
+  display: inline-block;
+  border-radius: 8px;
+  padding: 11px 16px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.primary-button {
+  border: 1px solid #274e85;
+  color: white;
+  background: #274e85;
+}
+
+.secondary-button {
+  border: 1px solid #bdcadb;
+  color: #274e85;
+  background: white;
+}
+
+button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.notice {
+  padding: 13px 16px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+
+.notice.success {
+  background: #e9f6ec;
+  color: #215d32;
+}
+
+.notice.error {
+  background: #fff0f0;
+  color: #952d2d;
+}
+
+.approval-note {
+  margin: 12px 0 0;
+  font-size: .82rem;
+  color: #66758a;
+}
+
+@media (max-width: 900px) {
+  .requests-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .requests-page {
+    padding: 14px;
+  }
+
+  .summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .page-header {
+    flex-direction: column;
+  }
+}

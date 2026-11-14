@@ -1,0 +1,12 @@
+main { max-width: 72rem; margin: 0 auto; padding: 1.5rem; }
+label { display: block; margin-bottom: .4rem; }
+select, button { font: inherit; padding: .4rem .6rem; }
+select { max-width: 100%; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: .65rem; text-align: left; border-bottom: 1px solid #d4dce6; }
+section { margin-block: 1rem; padding: 1rem; border: 1px solid #d4dce6; border-radius: .5rem; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: .35rem 1rem; }
+dt { font-weight: 600; }
+dd { margin: 0; }
+li + li { margin-top: .5rem; }
+[role='alert'] { color: #a52626; }

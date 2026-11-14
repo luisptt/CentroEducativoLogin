@@ -50,6 +50,10 @@ import {
   UsersApiService
 } from '../../../core/users/users-api.service';
 
+import {
+  SessionLogoutService
+} from '../../../core/auth/session-logout.service';
+
 @Component({
   selector: 'app-user-registration-page',
   imports: [ReactiveFormsModule],
@@ -74,6 +78,9 @@ export class UserRegistrationPage
 
   private readonly router =
     inject(Router);
+
+  private readonly sessionLogout =
+    inject(SessionLogoutService);
 
   private documentInput:
     HTMLInputElement | null = null;
@@ -359,11 +366,7 @@ export class UserRegistrationPage
   }
 
   logout(): void {
-    this.authSession.clear();
-
-    void this.router.navigateByUrl(
-      '/login'
-    );
+    this.sessionLogout.logout();
   }
 
   formatFileSize(

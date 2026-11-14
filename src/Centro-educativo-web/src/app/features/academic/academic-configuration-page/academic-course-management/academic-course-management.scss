@@ -1,0 +1,114 @@
+:host {
+  display: block;
+  margin: 1.25rem 0;
+}
+.acm {
+  padding: 1.3rem;
+  border: 1px solid #d7dfe8;
+  border-radius: 0.9rem;
+  background: #fff;
+  color: #19304a;
+}
+.acm-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+h2 {
+  margin: 0 0 .45rem;
+  font-size: 1.2rem;
+}
+h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+p { line-height: 1.5; }
+.acm-header p {
+  margin: 0;
+  color: #52657c;
+}
+.acm-summary {
+  padding: .7rem 0;
+  color: #40556d;
+}
+.acm-list {
+  overflow-x: auto;
+  border: 1px solid #e0e6ee;
+  border-radius: .6rem;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .91rem;
+}
+th, td {
+  padding: .75rem;
+  text-align: left;
+  border-bottom: 1px solid #e6ebf2;
+}
+th {
+  background: #f3f7fb;
+  color: #304b69;
+}
+tr:last-child td { border-bottom: 0; }
+.acm-assigned, .acm-success { color: #17683e; }
+.acm-error { color: #a32020; }
+.acm-error, .acm-success { font-weight: 600; }
+.acm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-top: 1.1rem;
+}
+button {
+  padding: .7rem 1rem;
+  border: 0;
+  border-radius: .55rem;
+  background: #285987;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+button.acm-secondary {
+  background: #edf3fa;
+  color: #244f78;
+  border: 1px solid #cbd8e7;
+}
+button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+.acm-form {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding: 1.1rem;
+  border: 1px solid #d8e3ef;
+  border-radius: .7rem;
+  background: #f7fafc;
+}
+.acm-form p { margin: 0; }
+.acm-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: .8rem;
+}
+label {
+  display: grid;
+  gap: .4rem;
+  font-weight: 600;
+}
+input, select {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 42px;
+  padding: .65rem;
+  border: 1px solid #bbc9d8;
+  border-radius: .5rem;
+  background: #fff;
+  color: #19304a;
+  font: inherit;
+}

@@ -1,0 +1,49 @@
+<div class="draft-panel">
+  <h3>Preparación del horario semanal</h3>
+
+  @if (createdDraft(); as draft) {
+    <p class="success" role="status">
+      Borrador disponible correctamente.
+      ID: {{ draft.horarioAcademicoId }}.
+      Versión: {{ draft.versionNumero }}.
+      Estado: {{ draft.estado }}.
+    </p>
+  }
+
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+
+  @if (hasSchedule) {
+    <p>
+      Esta clase ya tiene un horario registrado.
+      Puedes consultarlo en la sección inferior.
+    </p>
+  } @else {
+    <p>
+      Todavía no hay un horario cargado para esta clase.
+      Crea un borrador antes de distribuir los cursos.
+    </p>
+
+    <p>
+      Plantilla:
+      <strong>
+        {{ templateId === 2
+          ? 'Horario Inicial y Preprimaria'
+          : 'Horario general' }}
+      </strong>
+    </p>
+
+    <button
+      type="button"
+      (click)="createDraft($event)"
+      [disabled]="creating() || loadingSchedule || groupId <= 0">
+      {{ creating() ? 'Creando borrador...' : 'Crear horario borrador' }}
+    </button>
+  }
+
+  <p class="note">
+    Crear el borrador no publica el horario ni asigna
+    automáticamente cursos a los períodos.
+  </p>
+</div>

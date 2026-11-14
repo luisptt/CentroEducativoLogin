@@ -1,0 +1,16 @@
+main { max-width: 72rem; margin: 0 auto; padding: 1.5rem; }
+.busqueda { display: flex; align-items: end; flex-wrap: wrap; gap: .75rem; }
+.correccion { display: grid; max-width: 40rem; gap: .75rem; justify-items: start; }
+label { display: grid; gap: .25rem; }
+.correccion label { width: 100%; }
+button, input, textarea, select { font: inherit; padding: .4rem .6rem; }
+textarea { min-height: 4rem; resize: vertical; }
+.calendario { position: relative; display: inline-grid; }
+.calendario input, .fecha-visible { grid-area: 1 / 1; }
+.fecha-visible { padding: .4rem .6rem; border: 1px solid #767676; background: white; pointer-events: none; }
+.calendario input { position: relative; z-index: 1; opacity: 0; cursor: pointer; }
+.calendario input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; }
+.calendario:focus-within .fecha-visible { outline: 2px solid #2259a5; outline-offset: 2px; }
+[role='alert'] { color: #a52626; }
+li { margin-block: .75rem; }
+li p { margin-block: .25rem; }

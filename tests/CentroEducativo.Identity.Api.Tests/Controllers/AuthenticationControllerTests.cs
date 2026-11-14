@@ -6,10 +6,14 @@ using CentroEducativo.Identity.Api.Application.Security;
 using CentroEducativo.Identity.Api.Contracts.Authentication;
 using CentroEducativo.Identity.Api.Controllers;
 using CentroEducativo.Identity.Api.Domain.Enums;
+using CentroEducativo.Identity.Api.Infrastructure.Security.Jwt;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.FileProviders;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace CentroEducativo.Identity.Api.Tests.Controllers;
@@ -310,11 +314,15 @@ public sealed class AuthenticationControllerTests
     [Fact]
     public async Task VerifyMfaAsync_ResultadoValido_DebeDevolverTokens()
     {
+        // Los tokens deben tener una fecha futura para
+        // que pueda emitirse una cookie no expirada.
+        var now = DateTimeOffset.UtcNow;
+
         var accessExpiresAtUtc =
-            TestTime.AddMinutes(10);
+            now.AddMinutes(10);
 
         var refreshExpiresAtUtc =
-            TestTime.AddDays(7);
+            now.AddDays(7);
 
         var verificationService =
             new StubMfaVerificationService(
@@ -367,13 +375,47 @@ public sealed class AuthenticationControllerTests
             accessExpiresAtUtc,
             response.AccessTokenExpiresAtUtc);
 
-        Assert.Equal(
-            "refresh-token",
-            response.RefreshToken);
+        // El Refresh Token no debe exponerse en JSON.
+        var json = JsonSerializer.Serialize(
+            response,
+            new JsonSerializerOptions(
+                JsonSerializerDefaults.Web));
 
-        Assert.Equal(
-            refreshExpiresAtUtc,
-            response.RefreshTokenExpiresAtUtc);
+        Assert.DoesNotContain(
+            "refreshToken",
+            json);
+
+        Assert.DoesNotContain(
+            "refresh-token",
+            json);
+
+        // Debe viajar exclusivamente en una cookie.
+        var cookieHeader =
+            controller.HttpContext.Response.Headers[
+                "Set-Cookie"].ToString();
+
+        Assert.Contains(
+            $"{RefreshSessionCookie.Name}=refresh-token",
+            cookieHeader);
+
+        var normalizedCookie =
+            cookieHeader.ToLowerInvariant();
+
+        Assert.Contains(
+            "httponly",
+            normalizedCookie);
+
+        Assert.Contains(
+            "secure",
+            normalizedCookie);
+
+        Assert.Contains(
+            "samesite=strict",
+            normalizedCookie);
+
+        Assert.Contains(
+            "path=/api/authentication",
+            normalizedCookie);
 
         var command =
             Assert.IsType<MfaVerificationCommand>(
@@ -391,6 +433,59 @@ public sealed class AuthenticationControllerTests
             cancellationTokenSource.Token,
             verificationService
                 .LastCancellationToken);
+    }
+
+    [Theory]
+    [InlineData(
+        "https://sitio-no-autorizado.example",
+        "1")]
+    [InlineData(
+        "https://localhost",
+        "")]
+    public async Task VerifyMfaAsync_OrigenOEncabezadoInvalido_DebeRechazarAntesDeMfa(
+        string origin,
+        string marker)
+    {
+        var verificationService =
+            new StubMfaVerificationService(
+                MfaVerificationResult.Failure(
+                    new AuthenticationError(
+                        "Test.Failure",
+                        "Test failure.")));
+
+        var controller =
+            CreateController(
+                mfaVerificationService:
+                    verificationService);
+
+        controller.HttpContext.Request.Headers[
+            "Origin"] = origin;
+
+        controller.HttpContext.Request.Headers[
+            "X-Centro-Session-Request"] = marker;
+
+        var actionResult =
+            await controller.VerifyMfaAsync(
+                new MfaVerificationRequest(
+                    "challenge-token",
+                    "123456"),
+                CancellationToken.None);
+
+        var forbidden =
+            Assert.IsType<StatusCodeResult>(
+                actionResult.Result);
+
+        Assert.Equal(
+            StatusCodes.Status403Forbidden,
+            forbidden.StatusCode);
+
+        // No debe consumirse el desafio MFA.
+        Assert.Null(
+            verificationService.LastCommand);
+
+        Assert.False(
+            controller.HttpContext.Response.Headers
+                .ContainsKey("Set-Cookie"));
     }
 
     [Fact]
@@ -524,6 +619,17 @@ public sealed class AuthenticationControllerTests
                             "Test.Failure",
                             "Test failure."))),
 
+                new TestHostEnvironment(),
+
+                new ConfigurationBuilder()
+                    .AddInMemoryCollection(
+                        new Dictionary<string, string?>
+                        {
+                            ["Session:AllowedBrowserOrigin"] =
+                                "https://localhost"
+                        })
+                    .Build(),
+
                 NullLogger<
                     AuthenticationController>.Instance);
 
@@ -536,6 +642,18 @@ public sealed class AuthenticationControllerTests
 
         controller.HttpContext.TraceIdentifier =
             CorrelationId;
+
+        controller.HttpContext.Request.Scheme =
+            "https";
+
+        controller.HttpContext.Request.Host =
+            new HostString("localhost");
+
+        controller.HttpContext.Request.Headers[
+            "Origin"] = "https://localhost";
+
+        controller.HttpContext.Request.Headers[
+            "X-Centro-Session-Request"] = "1";
 
         return controller;
     }
@@ -581,6 +699,25 @@ public sealed class AuthenticationControllerTests
         Assert.Equal(
             expectedPolicy,
             attribute.PolicyName);
+    }
+
+    private sealed class TestHostEnvironment
+        : IHostEnvironment
+    {
+        public string EnvironmentName { get; set; } =
+            Environments.Development;
+
+        public string ApplicationName { get; set; } =
+            "CentroEducativo.Tests";
+
+        public string ContentRootPath { get; set; } =
+            AppContext.BaseDirectory;
+
+        public IFileProvider ContentRootFileProvider
+        {
+            get;
+            set;
+        } = new NullFileProvider();
     }
 
     private sealed class StubPasswordLoginService

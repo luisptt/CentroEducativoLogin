@@ -1,11 +1,15 @@
+
 using CentroEducativo.Identity.Api.Application.Abstractions.Authentication;
 using CentroEducativo.Identity.Api.Application.Authentication;
 using CentroEducativo.Identity.Api.Application.Security;
 using CentroEducativo.Identity.Api.Contracts.Authentication;
 using CentroEducativo.Identity.Api.Domain.Enums;
+using CentroEducativo.Identity.Api.Infrastructure.Security.Jwt;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
 
 namespace CentroEducativo.Identity.Api.Controllers;
 
@@ -29,6 +33,12 @@ public sealed class AuthenticationController
     private readonly IMfaVerificationService
         _mfaVerificationService;
 
+    private readonly IHostEnvironment
+        _environment;
+
+    private readonly IConfiguration
+        _configuration;
+
     private readonly ILogger<AuthenticationController>
         _logger;
 
@@ -36,6 +46,8 @@ public sealed class AuthenticationController
         IPasswordLoginService passwordLoginService,
         IAuthenticatorSetupService authenticatorSetupService,
         IMfaVerificationService mfaVerificationService,
+        IHostEnvironment environment,
+        IConfiguration configuration,
         ILogger<AuthenticationController> logger)
     {
         _passwordLoginService =
@@ -47,8 +59,19 @@ public sealed class AuthenticationController
         _mfaVerificationService =
             mfaVerificationService;
 
-        _logger = logger;
+        _environment =
+            environment;
+
+        _configuration =
+            configuration;
+
+        _logger =
+            logger;
     }
+
+    // =====================================================
+    // LOGIN CON USUARIO Y CONTRASENA
+    // =====================================================
 
     [HttpPost("password")]
     [EnableRateLimiting(
@@ -111,6 +134,10 @@ public sealed class AuthenticationController
                 result.ChallengeExpiresAtUtc.Value));
     }
 
+    // =====================================================
+    // CONFIGURACION DEL AUTENTICADOR MFA
+    // =====================================================
+
     [HttpPost("authenticator/setup")]
     [EnableRateLimiting(
         RateLimitPolicyNames.Mfa)]
@@ -162,6 +189,10 @@ public sealed class AuthenticationController
                 result.ChallengeExpiresAtUtc.Value));
     }
 
+    // =====================================================
+    // VERIFICACION MFA Y CREACION DE SESION
+    // =====================================================
+
     [HttpPost("mfa/verify")]
     [EnableRateLimiting(
         RateLimitPolicyNames.Mfa)]
@@ -175,7 +206,11 @@ public sealed class AuthenticationController
         typeof(ProblemDetails),
         StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(
+        StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(
         StatusCodes.Status429TooManyRequests)]
+    [ProducesResponseType(
+        StatusCodes.Status503ServiceUnavailable)]
     [ProducesResponseType(
         typeof(ProblemDetails),
         StatusCodes.Status500InternalServerError)]
@@ -185,6 +220,30 @@ public sealed class AuthenticationController
             [FromBody] MfaVerificationRequest request,
             CancellationToken cancellationToken)
     {
+        // Validar origen y encabezado del navegador.
+        // Se realiza antes de consumir el desafio MFA.
+
+        if (!IsTrustedBrowserRequest())
+        {
+            return StatusCode(
+                StatusCodes.Status403Forbidden);
+        }
+
+        // En produccion se requiere HTTPS.
+        // HTTP solo se admite bajo las condiciones
+        // de desarrollo local definidas en
+        // RefreshSessionCookie.
+
+        if (!RefreshSessionCookie.CanUse(
+            HttpContext,
+            _environment))
+        {
+            return StatusCode(
+                StatusCodes.Status503ServiceUnavailable);
+        }
+
+        // Verificar el codigo MFA.
+
         var result =
             await _mfaVerificationService.VerifyAsync(
                 new MfaVerificationCommand(
@@ -197,6 +256,9 @@ public sealed class AuthenticationController
             return AuthenticationFailure();
         }
 
+        // Comprobar que el servicio genero
+        // correctamente ambos tokens.
+
         if (string.IsNullOrWhiteSpace(
                 result.AccessToken)
             || result.AccessTokenExpiresAtUtc is null
@@ -208,18 +270,57 @@ public sealed class AuthenticationController
                 "mfa-verification");
         }
 
+        // Guardar el Refresh Token en una cookie
+        // HttpOnly, sin incluirlo en el JSON.
+
+        RefreshSessionCookie.Write(
+            HttpContext,
+            _environment,
+            result.RefreshToken,
+            result.RefreshTokenExpiresAtUtc.Value);
+
+        // Entregar a Angular solamente
+        // el JWT de acceso y su expiracion.
+
         return Ok(
             new AuthenticationTokenResponse(
                 TokenType: "Bearer",
-                AccessToken:
-                    result.AccessToken,
+                AccessToken: result.AccessToken,
                 AccessTokenExpiresAtUtc:
-                    result.AccessTokenExpiresAtUtc.Value,
-                RefreshToken:
-                    result.RefreshToken,
-                RefreshTokenExpiresAtUtc:
-                    result.RefreshTokenExpiresAtUtc.Value));
+                    result.AccessTokenExpiresAtUtc.Value));
     }
+
+    // =====================================================
+    // VALIDACION DEL ORIGEN DE LA SOLICITUD
+    // =====================================================
+
+    private bool IsTrustedBrowserRequest()
+    {
+        var configuredOrigin =
+            _configuration[
+                "Session:AllowedBrowserOrigin"];
+
+        var requestOrigin =
+            Request.Headers["Origin"].ToString();
+
+        var requestMarker =
+            Request.Headers[
+                "X-Centro-Session-Request"]
+                .ToString();
+
+        return
+            !string.IsNullOrWhiteSpace(
+                configuredOrigin)
+            && string.Equals(
+                requestOrigin,
+                configuredOrigin,
+                StringComparison.Ordinal)
+            && requestMarker == "1";
+    }
+
+    // =====================================================
+    // RESPUESTA GENERICA DE FALLO DE AUTENTICACION
+    // =====================================================
 
     private ObjectResult AuthenticationFailure()
     {
@@ -247,6 +348,10 @@ public sealed class AuthenticationController
             StatusCodes.Status401Unauthorized,
             problemDetails);
     }
+
+    // =====================================================
+    // RESPUESTA DE ERROR INTERNO
+    // =====================================================
 
     private ObjectResult UnexpectedResult(
         string operation)
@@ -279,6 +384,10 @@ public sealed class AuthenticationController
             StatusCodes.Status500InternalServerError,
             problemDetails);
     }
+
+    // =====================================================
+    // MAPEO DEL PROPOSITO DEL DESAFIO MFA
+    // =====================================================
 
     private static string? MapChallengePurpose(
         MfaChallengePurpose purpose)

@@ -1,3 +1,4 @@
+
 import {
   HttpClient,
   provideHttpClient,
@@ -181,14 +182,6 @@ describe('authTokenInterceptor', () => {
       accessTokenExpiresAtUtc:
         new Date(
           Date.now() + 10 * 60_000
-        ).toISOString(),
-
-      refreshToken:
-        'interceptor-refresh-token',
-
-      refreshTokenExpiresAtUtc:
-        new Date(
-          Date.now() + 7 * 24 * 60 * 60_000
         ).toISOString()
     });
   }

@@ -1,4 +1,4 @@
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using CentroEducativo.Identity.Api.Application.Attendance;
 using CentroEducativo.Identity.Api.Contracts.Attendance;
 using CentroEducativo.Identity.Api.Domain.Constants;
@@ -37,6 +37,11 @@ public sealed partial class AttendanceController
             CreateAttendanceCorrectionRequest request,
             CancellationToken cancellationToken)
     {
+        if (!User.HasClaim("amr", "mfa"))
+        {
+            return Forbid();
+        }
+
         string? userIdText =
             User.FindFirstValue(
                 ClaimTypes.NameIdentifier)
@@ -121,3 +126,4 @@ public sealed partial class AttendanceController
         };
     }
 }
+

@@ -1,0 +1,256 @@
+<section class="attendance-page">
+
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Gestión académica / Maestro</p>
+      <h1>Registrar asistencia</h1>
+      <p>
+        Consulte sus grupos asignados y registre solicitudes
+        de asistencia retroactiva o guarde la asistencia del día.
+      </p>
+    </div>
+
+    <a routerLink="/dashboard" class="back-link">
+      Volver al Dashboard
+    </a>
+  </header>
+
+  <section class="panel">
+    <h2>1. Selección académica</h2>
+
+    <div class="form-grid">
+      <div class="field">
+        <label for="fecha">Fecha de asistencia</label>
+        <div class="fecha-control">
+          <input
+            id="fecha"
+            type="text"
+            inputmode="numeric"
+            maxlength="10"
+            autocomplete="off"
+            placeholder="DD/MM/YYYY"
+            [(ngModel)]="fechaTexto"
+            (ngModelChange)="alEditarFechaTexto()"
+            (blur)="validarFechaTexto()"
+            (keydown.enter)="validarFechaTexto()"
+            [disabled]="guardando || solicitudEnviada"
+          />
+
+          <button
+            type="button"
+            class="boton-calendario"
+            aria-label="Abrir calendario"
+            title="Seleccionar fecha"
+            [disabled]="guardando || solicitudEnviada"
+            (click)="abrirCalendario(calendarioFecha)"
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="3" y="5" width="18" height="16" rx="2" />
+              <path d="M7 3v4M17 3v4M3 10h18" />
+            </svg>
+          </button>
+
+          <input
+            #calendarioFecha
+            class="fecha-nativa"
+            type="date"
+            [max]="hoyGuatemala"
+            [ngModel]="fecha"
+            (ngModelChange)="alSeleccionarFechaCalendario($event)"
+            [disabled]="guardando || solicitudEnviada"
+            tabindex="-1"
+            aria-hidden="true"
+          />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="grupo">Grupo autorizado</label>
+        <select
+          id="grupo"
+          [(ngModel)]="grupoSeleccionadoId"
+          (ngModelChange)="alCambiarGrupo()"
+          [disabled]="!fecha || cargandoGrupos || grupos.length === 0 || guardando || solicitudEnviada"
+        >
+          <option [ngValue]="null">
+            Seleccione un grupo
+          </option>
+
+          @for (grupo of grupos; track grupo.gradoSeccionCicloId) {
+            <option [ngValue]="grupo.gradoSeccionCicloId">
+              {{ grupo.grado }} - {{ grupo.seccion }}
+            </option>
+          }
+        </select>
+      </div>
+    </div>
+
+    @if (cargandoGrupos) {
+      <p class="helper">Consultando grupos autorizados...</p>
+    }
+
+    @if (cargandoEstudiantes) {
+      <p class="helper">Consultando estudiantes inscritos...</p>
+    }
+
+    @if (fecha && esRetroactiva) {
+      <p class="notice">
+        Está registrando una fecha anterior.
+        La asistencia no será oficial hasta que
+        Secretaría apruebe la solicitud.
+      </p>
+    }
+  </section>
+
+  @if (estudiantes.length > 0) {
+    <section class="panel">
+      <div class="section-heading">
+        <div>
+          <h2>2. Detalle de estudiantes</h2>
+          <p>Registre el estado de cada estudiante.</p>
+        </div>
+        <strong class="total">
+          {{ estudiantes.length }} estudiantes
+        </strong>
+      </div>
+
+      <div class="summary">
+        <span>Presentes: {{ contarEstado('PRESENTE') }}</span>
+        <span>Ausentes: {{ contarEstado('AUSENTE') }}</span>
+        <span>Tardanzas: {{ contarEstado('TARDANZA') }}</span>
+        <span>Justificados: {{ contarEstado('AUSENCIA_JUSTIFICADA') }}</span>
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>No.</th>
+              <th>Estudiante</th>
+              <th>Estado</th>
+              <th>Observación</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (estudiante of estudiantes; track estudiante.inscripcionEstudianteId; let i = $index) {
+              <tr>
+                <td>{{ i + 1 }}</td>
+
+                <td>
+                  <strong>{{ estudiante.nombreCompleto }}</strong>
+                </td>
+
+                <td>
+                  <select
+                    [attr.aria-label]="'Estado de ' + estudiante.nombreCompleto"
+                    [(ngModel)]="estudiante.estado"
+                    [disabled]="guardando || solicitudEnviada"
+                  >
+                    @for (estado of estados; track estado.valor) {
+                      <option [value]="estado.valor">
+                        {{ estado.etiqueta }}
+                      </option>
+                    }
+                  </select>
+                </td>
+
+                <td>
+                  <input
+                    type="text"
+                    maxlength="500"
+                    [attr.aria-label]="'Observación de ' + estudiante.nombreCompleto"
+                    [(ngModel)]="estudiante.observacion"
+                    [disabled]="guardando || solicitudEnviada"
+                    placeholder="Opcional, excepto justificación"
+                  />
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    @if (esRetroactiva || fecha === hoyGuatemala) {
+      <section class="panel">
+        <h2>{{ esRetroactiva ? '3. Solicitud retroactiva' : '3. Registro del día' }}</h2>
+
+        @if (esRetroactiva) {
+
+        <div class="field">
+          <label for="motivo">
+            Motivo de la solicitud
+          </label>
+
+          <textarea
+            id="motivo"
+            rows="4"
+            maxlength="1000"
+            [(ngModel)]="motivo"
+            [disabled]="guardando || solicitudEnviada"
+            placeholder="Explique por qué se requiere el registro de una fecha anterior."
+          ></textarea>
+        </div>
+
+        }
+
+        <label class="confirmation">
+          <input
+            type="checkbox"
+            [(ngModel)]="confirmado"
+            [disabled]="guardando || solicitudEnviada"
+          />
+
+          <span>
+            Confirmo que revisé el grupo, la fecha y
+            los estados de todos los estudiantes.
+          </span>
+        </label>
+
+        <button
+          type="button"
+          class="primary-button"
+          [disabled]="!puedeEnviar"
+          (click)="enviarSolicitud()"
+        >
+          @if (guardando) {
+            Guardando…
+          } @else {
+            {{ esRetroactiva ? 'Enviar solicitud a Secretaría' : 'Guardar asistencia del día' }}
+          }
+        </button>
+
+        <p class="helper">
+          {{ esRetroactiva
+            ? 'La solicitud queda pendiente de aprobación por Secretaría.'
+            : 'El lote se guarda en la asistencia oficial.' }}
+
+        </p>
+      </section>
+    }
+  }
+
+  @if (mensajeError) {
+    <div class="message error" role="alert">
+      {{ mensajeError }}
+    </div>
+  }
+
+  @if (mensajeExito) {
+    <div class="message success" role="status">
+      {{ mensajeExito }}
+    </div>
+  }
+
+</section>

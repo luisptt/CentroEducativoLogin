@@ -1,0 +1,372 @@
+<section class="correction-page">
+
+  <header class="page-heading">
+    <p class="eyebrow">Gestión académica / Maestro</p>
+
+    <h1>Solicitar corrección de asistencia</h1>
+
+    <p>
+      Solicita la revisión de una asistencia oficial existente.
+      La modificación requiere aprobación de Secretaría.
+    </p>
+  </header>
+
+  <section class="panel">
+
+    <h2>1. Consultar grupos asignados</h2>
+
+    <div class="form-grid">
+
+      <div class="field">
+        <label for="fecha-correccion">
+          Fecha de asistencia
+        </label>
+
+        <div class="fecha-control">
+
+          <input
+            id="fecha-correccion"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            maxlength="10"
+            placeholder="DD/MM/YYYY"
+            aria-describedby="fecha-formato-ayuda"
+            [ngModel]="fechaTexto"
+            (ngModelChange)="cambiarFechaTexto($event)"
+            [disabled]="cargandoGrupos || cargandoAsistencias || enviando">
+
+          <button
+            type="button"
+            class="boton-calendario"
+            aria-label="Abrir calendario"
+            title="Seleccionar fecha"
+            [disabled]="cargandoGrupos || cargandoAsistencias || enviando"
+            (click)="abrirCalendario()">
+
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true">
+
+              <rect x="3" y="5" width="18" height="16" rx="2"/>
+              <path d="M7 3v4M17 3v4M3 10h18"/>
+
+            </svg>
+
+          </button>
+
+          <input
+            #calendarioNativo
+            class="calendario-nativo"
+            type="date"
+            tabindex="-1"
+            aria-label="Selector de fecha"
+            [max]="fechaActualGuatemala"
+            [value]="fechaCalendario"
+            (change)="seleccionarFechaCalendario(calendarioNativo.value)">
+
+        </div>
+
+        <small id="fecha-formato-ayuda" class="fecha-ayuda">
+          Formato: DD/MM/YYYY
+        </small>
+      </div>
+
+      <div class="field action-field">
+
+        <button
+          type="button"
+          class="primary-button"
+          [disabled]="cargandoGrupos || cargandoAsistencias || enviando"
+          (click)="cargarGrupos()">
+          {{ cargandoGrupos ? 'Consultando...' : 'Buscar grupos' }}
+        </button>
+
+      </div>
+
+    </div>
+
+    <p class="helper">
+      Selecciona una fecha anterior a hoy.
+      La API validará el ciclo escolar y tus asignaciones.
+    </p>
+
+    @if (grupos.length > 0) {
+
+      <div class="form-grid secondary-section">
+
+        <div class="field">
+          <label for="grupo-correccion">
+            Grupo asignado
+          </label>
+
+          <select
+            id="grupo-correccion"
+            [ngModel]="grupoId"
+            (ngModelChange)="cambiarGrupo($event)"
+            [disabled]="cargandoAsistencias || enviando">
+
+            <option [ngValue]="null">
+              Selecciona un grupo
+            </option>
+
+            @for (grupo of grupos; track grupo.gradoSeccionCicloId) {
+
+              <option [ngValue]="grupo.gradoSeccionCicloId">
+                {{ grupo.grado }} - Sección {{ grupo.seccion }}
+              </option>
+
+            }
+
+          </select>
+        </div>
+
+        <div class="field action-field">
+          <button
+            type="button"
+            class="primary-button"
+            [disabled]="grupoId === null || cargandoAsistencias || enviando"
+            (click)="cargarAsistencias()">
+            {{ cargandoAsistencias ? 'Cargando...' : 'Consultar asistencia oficial' }}
+          </button>
+        </div>
+
+      </div>
+
+    } @else if (!cargandoGrupos && fecha && !error) {
+
+      <p class="empty-message">
+        No hay grupos cargados para esta fecha.
+        Utiliza el botón Buscar grupos.
+      </p>
+
+    }
+
+  </section>
+
+  @if (error) {
+    <div class="alert error" role="alert">
+      {{ error }}
+    </div>
+  }
+
+  @if (asistencias.length > 0) {
+
+    <section class="panel">
+
+      <h2>2. Seleccionar asistencia oficial</h2>
+
+      <div class="field">
+        <label for="asistencia-correccion">
+          Estudiante con asistencia registrada
+        </label>
+
+        <select
+          id="asistencia-correccion"
+          [ngModel]="asistenciaId"
+          (ngModelChange)="cambiarAsistencia($event)"
+          [disabled]="enviando">
+
+          <option [ngValue]="null">
+            Selecciona un estudiante
+          </option>
+
+          @for (registro of asistencias; track registro.asistenciaEstudianteId) {
+
+            <option [ngValue]="registro.asistenciaEstudianteId">
+              {{ registro.nombreCompleto }}
+              - {{ registro.estado }}
+            </option>
+
+          }
+
+        </select>
+      </div>
+
+      @if (asistenciaSeleccionada; as seleccionado) {
+
+        <div class="record-summary">
+
+          <div>
+            <span>Estudiante</span>
+            <strong>{{ seleccionado.nombreCompleto }}</strong>
+          </div>
+
+          <div>
+            <span>Código MINEDUC</span>
+            <strong>{{ seleccionado.codigoMineduc || 'No disponible' }}</strong>
+          </div>
+
+          <div>
+            <span>Asistencia ID</span>
+            <strong>{{ seleccionado.asistenciaEstudianteId }}</strong>
+          </div>
+
+          <div>
+            <span>Estado oficial</span>
+            <strong>{{ seleccionado.estado }}</strong>
+          </div>
+
+          <div>
+            <span>Observación oficial</span>
+            <strong>{{ seleccionado.observacion || 'Sin observación' }}</strong>
+          </div>
+
+        </div>
+
+      }
+
+    </section>
+
+    @if (asistenciaSeleccionada; as seleccionado) {
+
+      <section class="panel">
+
+        <h2>3. Preparar solicitud de corrección</h2>
+
+        <form (ngSubmit)="enviarSolicitud()">
+
+          <div class="field">
+
+            <label for="estado-solicitado">
+              Nuevo estado solicitado
+            </label>
+
+            <select
+              id="estado-solicitado"
+              name="estadoSolicitado"
+              [(ngModel)]="estadoSolicitado"
+              [disabled]="enviando">
+
+              <option value="">
+                Selecciona el nuevo estado
+              </option>
+
+              @for (estado of estados; track estado) {
+
+                <option
+                  [value]="estado"
+                  [disabled]="estado === seleccionado.estado">
+
+                  {{ estado }}
+
+                </option>
+
+              }
+
+            </select>
+
+          </div>
+
+          <div class="field">
+
+            <label for="observacion-solicitada">
+              Nueva observación (opcional)
+            </label>
+
+            <textarea
+              id="observacion-solicitada"
+              name="observacionSolicitada"
+              [(ngModel)]="observacionSolicitada"
+              maxlength="500"
+              rows="3"
+              [disabled]="enviando"
+              placeholder="Describe la observación que debería quedar registrada.">
+            </textarea>
+
+          </div>
+
+          <div class="field">
+
+            <label for="motivo-correccion">
+              Motivo de la solicitud
+            </label>
+
+            <textarea
+              id="motivo-correccion"
+              name="motivo"
+              [(ngModel)]="motivo"
+              minlength="10"
+              maxlength="500"
+              rows="4"
+              [disabled]="enviando"
+              placeholder="Explica por qué se solicita corregir la asistencia.">
+            </textarea>
+
+            <small>
+              Obligatorio: entre 10 y 500 caracteres.
+            </small>
+
+          </div>
+
+          <div class="actions">
+
+            <button
+              type="submit"
+              class="primary-button"
+              [disabled]="enviando || resultado !== null">
+
+              {{ enviando ? 'Enviando solicitud...' : 'Enviar solicitud a Secretaría' }}
+
+            </button>
+
+            <a routerLink="/attendance/history">
+              Consultar historial
+            </a>
+
+          </div>
+
+        </form>
+
+        @if (resultado; as solicitud) {
+
+          <div class="alert success" role="status">
+
+            <strong>Solicitud registrada correctamente.</strong>
+
+            <p>
+              Número de solicitud:
+              <strong>#{{ solicitud.solicitudCorreccionAsistenciaEstudianteId }}</strong>
+            </p>
+
+            <p>
+              Estado:
+              <strong>{{ solicitud.estadoSolicitud }}</strong>
+            </p>
+
+            <p>
+              La asistencia oficial no cambia hasta que
+              Secretaría apruebe la solicitud.
+            </p>
+
+          </div>
+
+        }
+
+      </section>
+
+    }
+
+  } @else if (
+    grupoId !== null &&
+    !cargandoAsistencias &&
+    !error
+  ) {
+
+    <section class="panel">
+      <p class="empty-message">
+        No hay asistencias oficiales cargadas.
+        Selecciona Consultar asistencia oficial.
+      </p>
+    </section>
+
+  }
+
+</section>

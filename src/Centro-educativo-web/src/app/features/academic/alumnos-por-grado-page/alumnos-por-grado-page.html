@@ -1,0 +1,86 @@
+<main>
+  <a routerLink="/dashboard">Volver al panel</a>
+  <h1>Alumnos por grado</h1>
+
+  <label for="grupo">Ciclo, grado y sección</label>
+  <select id="grupo" #grupo [disabled]="ocupado()" (change)="cargarGrupo(grupo.value)">
+    <option value="">Seleccionar grupo</option>
+    @for (item of grupos(); track item.grupoId) {
+      <option [value]="item.grupoId">
+        {{ item.anio }} · {{ item.grado }} · {{ item.seccion }}{{ item.cicloActivo ? '' : ' · Ciclo inactivo' }}
+      </option>
+    }
+  </select>
+
+  @if (ocupado()) { <p role="status">Consultando…</p> }
+  @if (error()) { <p role="alert">{{ error() }}</p> }
+
+  @if (consultado()) {
+    <h2>Estudiantes del grupo</h2>
+    @if (alumnos().length) {
+      <table>
+        <thead><tr><th>Estudiante</th><th>Estado de matrícula</th><th>Ficha</th></tr></thead>
+        <tbody>
+          @for (alumno of alumnos(); track alumno.estudianteId) {
+            <tr>
+              <td>{{ alumno.apellidos }}, {{ alumno.nombres }}</td>
+              <td>{{ alumno.estado }}</td>
+              <td>
+                <button type="button" [disabled]="ocupado()" (click)="abrirFicha(alumno.estudianteId)"
+                  [attr.aria-label]="'Ver ficha de ' + alumno.nombres + ' ' + alumno.apellidos">
+                  Ver ficha
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <p>El grupo no tiene matrículas registradas.</p>
+    }
+  }
+
+  @if (ficha(); as alumno) {
+    <section aria-labelledby="titulo-ficha">
+      <h2 id="titulo-ficha">{{ alumno.nombres }} {{ alumno.apellidos }}</h2>
+      <dl>
+        <dt>CUI</dt><dd>{{ alumno.cui }}</dd>
+        <dt>Fecha de nacimiento</dt><dd>{{ fecha(alumno.fechaNacimiento) }}</dd>
+        <dt>Código MINEDUC</dt><dd>{{ alumno.codigoMineduc || '—' }}</dd>
+        <dt>Estado del estudiante</dt><dd>{{ alumno.activo ? 'Activo' : 'Inactivo' }}</dd>
+      </dl>
+
+      <h3>Historial de matrículas</h3>
+      <ul>
+        @for (m of alumno.matriculas; track m.inscripcionEstudianteId) {
+          <li>{{ m.anio }} · {{ m.grado }} · {{ m.seccion }} · {{ fecha(m.fechaInscripcion) }} · {{ m.estado }}</li>
+        } @empty {
+          <li>Sin matrículas registradas.</li>
+        }
+      </ul>
+
+      <h3>Encargados e historial de vigencia</h3>
+      <ul>
+        @for (e of alumno.encargados; track e.estudianteEncargadoId) {
+          <li>
+            <strong>{{ e.encargado }}</strong> · {{ e.parentesco }}{{ e.esPrincipal ? ' · Principal' : '' }}
+            <br>Desde {{ fecha(e.vigenteDesde) }}
+            {{ e.vigenteHasta ? 'hasta ' + fecha(e.vigenteHasta) : '· Sin fecha de término' }}
+            @if (e.telefono) { <br>Teléfono {{ e.telefono }} }
+            @if (e.direccion) { <br>{{ e.direccion }} }
+          </li>
+        } @empty {
+          <li>Sin encargados vinculados.</li>
+        }
+      </ul>
+
+      @for (id of [alumno.estudianteId]; track id) {
+        <app-expediente-pdf [estudianteId]="id" />
+      }
+
+      @if (secretaria() && alumno.activo) {
+        <a routerLink="/academic/students" [queryParams]="{ cui: alumno.cui }">Gestionar matrícula y encargados</a>
+      }
+    </section>
+  }
+</main>

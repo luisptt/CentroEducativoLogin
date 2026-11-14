@@ -1,0 +1,68 @@
+
+<main class="session-unavailable">
+
+  <section class="panel">
+
+    <p class="eyebrow">
+      CENTRO EDUCATIVO
+    </p>
+
+    <h1>
+      No fue posible comprobar tu sesión
+    </h1>
+
+    <p class="description">
+      {{ message() }}
+    </p>
+
+    @if (isRateLimitActive()) {
+
+      <p
+        class="retry-notice"
+        aria-live="polite">
+
+        Por seguridad, debes esperar
+        <strong>
+          {{ remainingSeconds() }} segundos
+        </strong>
+        antes de volver a intentar.
+
+      </p>
+
+    }
+
+    <p class="security-note">
+      El sistema no permite acceder
+      a las páginas protegidas hasta
+      verificar nuevamente la sesión.
+    </p>
+
+    <div class="actions">
+
+      <button
+        type="button"
+        [disabled]="
+          retrying() ||
+          isRateLimitActive()
+        "
+        (click)="retry()">
+
+        @if (retrying()) {
+          Comprobando...
+        } @else if (isRateLimitActive()) {
+          Espera para reintentar
+        } @else {
+          Volver a intentar
+        }
+
+      </button>
+
+      <a routerLink="/login">
+        Ir al inicio de sesión
+      </a>
+
+    </div>
+
+  </section>
+
+</main>

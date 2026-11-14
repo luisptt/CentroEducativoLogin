@@ -1,0 +1,84 @@
+<main>
+  <a routerLink="/dashboard">Volver al panel</a>
+  <h1>Planificaciones</h1>
+
+  @if (maestro() && direccion()) {
+    <div class="acciones">
+      <button type="button" (click)="consultar(false)" [disabled]="ocupado()">Mis planificaciones</button>
+      <button type="button" (click)="consultar(true)" [disabled]="ocupado()">Bandeja de Dirección</button>
+    </div>
+  }
+
+  @if (ocupado()) { <p role="status">Procesando…</p> }
+  @if (mensaje()) { <p role="status">{{ mensaje() }}</p> }
+  @if (error()) { <p role="alert">{{ error() }}</p> }
+
+  @if (filas().length) {
+    <div class="tabla">
+      <table>
+        <thead>
+          <tr>
+            @if (consultandoDireccion) { <th scope="col">Docente</th> }
+            <th scope="col">Oferta</th>
+            <th scope="col">Bimestre</th>
+            <th scope="col">Estado</th>
+            <th scope="col">PDF</th>
+            <th scope="col">Observación</th>
+            <th scope="col">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (fila of filas(); track (fila.asignacionId != null
+            ? 'asignacion:' + fila.asignacionId + ':' + fila.periodoId
+            : 'version:' + fila.planificacionVersionId)) {
+            <tr>
+              @if (consultandoDireccion) { <td>{{ fila.docente }}</td> }
+              <td>{{ fila.ofertaCursoId }}</td>
+              <td>
+                {{ fila.nombreBimestre }}<br>
+                {{ fechaVisible(fila.fechaInicio) }} al {{ fechaVisible(fila.fechaFin) }}
+              </td>
+              <td>{{ fila.estado?.replaceAll('_', ' ') ?? 'Sin planificación' }}</td>
+              <td>
+                @if (fila.archivo) {
+                  <button type="button" (click)="descargar(fila)" [disabled]="ocupado()">
+                    Descargar {{ fila.archivo }} · v{{ fila.numeroVersion }}
+                  </button>
+                } @else { — }
+              </td>
+              <td>{{ fila.observacion ?? '—' }}</td>
+              <td>
+                @if (!consultandoDireccion && (!fila.estado || fila.estado === 'NO_APROBADO')) {
+                  <input #pdf type="file" accept=".pdf,application/pdf"
+                    aria-label="Seleccionar PDF de planificación" [disabled]="ocupado()"
+                    (change)="cargar(fila, pdf.files?.[0]); pdf.value = ''">
+                }
+                @if (!consultandoDireccion && fila.estado === 'PENDIENTE') {
+                  <button type="button" (click)="enviar(fila)" [disabled]="ocupado()">Enviar a Dirección</button>
+                }
+                @if (consultandoDireccion && fila.estado === 'PENDIENTE_APROBACION') {
+                  <button type="button" (click)="abrirRevision(fila)" [disabled]="ocupado()">Revisar</button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else if (!ocupado() && !error()) {
+    <p>{{ consultandoDireccion ? 'Sin planificaciones enviadas.' : 'Sin asignaciones para planificar.' }}</p>
+  }
+
+  @if (revision(); as fila) {
+    <section aria-labelledby="titulo-revision">
+      <h2 id="titulo-revision">Revisar {{ fila.archivo }}</h2>
+      <label for="observacion">Observación de Dirección</label>
+      <textarea id="observacion" [(ngModel)]="observacion" maxlength="1000" [disabled]="ocupado()"></textarea>
+      <div class="acciones">
+        <button type="button" (click)="resolver('APROBADO')" [disabled]="ocupado()">Aprobar</button>
+        <button type="button" (click)="resolver('NO_APROBADO')" [disabled]="ocupado()">No aprobar</button>
+        <button type="button" (click)="revision.set(null)" [disabled]="ocupado()">Cancelar</button>
+      </div>
+    </section>
+  }
+</main>

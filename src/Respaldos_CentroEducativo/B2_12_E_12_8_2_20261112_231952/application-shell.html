@@ -1,0 +1,143 @@
+<div class="app-shell">
+
+  <aside class="sidebar">
+
+    <div class="brand">
+      <span class="brand-small">
+        Centro Educativo
+      </span>
+
+      <strong>
+        Gestión Académica
+      </strong>
+    </div>
+
+    <nav class="navigation">
+
+      <a
+        routerLink="/dashboard"
+        routerLinkActive="active-link">
+        Panel principal
+      </a>
+
+      @if (
+        isAdministrator()
+        || isDirector()
+        || isSecretary()
+      ) {
+        <a
+          routerLink="/reports/attendance"
+          routerLinkActive="active-link">
+          Dashboard de asistencia
+        </a>
+      }
+
+      @if (isAdministrator()) {
+
+        <a
+          routerLink="/administration/users"
+          routerLinkActive="active-link">
+          Gestión de usuarios
+        </a>
+
+        <a
+          routerLink="/academic"
+          routerLinkActive="active-link">
+          Configuración académica
+        </a>
+
+        <span class="disabled-link">
+          Asistencia administrativa
+        </span>
+
+        <a
+          routerLink="/reports/deactivated-users"
+          routerLinkActive="active-link">
+          Auditoría de usuarios
+        </a>
+        <a routerLink="/attendance/history" routerLinkActive="active-link">Historial de correcciones</a>
+      }
+
+      @if (isDirector()) {
+
+        <span class="disabled-link">
+          Consultas académicas
+        </span>
+
+        <span class="disabled-link">
+          Asistencia
+        </span>
+
+        <a routerLink="/attendance/history" routerLinkActive="active-link">Historial de correcciones</a>
+      }
+
+      @if (isSecretary()) {
+
+        <a routerLink="/attendance/requests" routerLinkActive="active-link">Solicitudes pendientes</a>
+
+        <a routerLink="/attendance/corrections" routerLinkActive="active-link">Correcciones de asistencia</a>
+
+        <a routerLink="/attendance/history" routerLinkActive="active-link">Historial de correcciones</a>
+      }
+
+      @if (isTeacher()) {
+
+        <span class="disabled-link">
+          Mis clases
+        </span>
+
+        <a routerLink="/attendance/register"
+           routerLinkActive="active-link">
+          Registrar asistencia
+        </a>
+
+        <a routerLink="/attendance/correction-request" routerLinkActive="active-link">Solicitar corrección</a>
+
+        <a routerLink="/attendance/history" routerLinkActive="active-link">Historial de correcciones</a>
+      }
+
+    </nav>
+
+  </aside>
+
+  <section class="main-area">
+
+    <header class="shell-header">
+
+      <div>
+        <span class="header-label">
+          Sistema de Gestión Académica
+        </span>
+
+        @if (!loading() && currentSession()) {
+          <strong>
+            {{ currentSession()?.userName }}
+          </strong>
+        }
+      </div>
+
+      <div class="session-actions">
+
+        @if (!loading() && currentSession()) {
+          <span class="role-badge">
+            {{ rolesText() }}
+          </span>
+        }
+
+        <button
+          type="button"
+          (click)="logout()">
+          Cerrar sesión
+        </button>
+
+      </div>
+
+    </header>
+
+    <main class="page-container">
+      <router-outlet />
+    </main>
+
+  </section>
+
+</div>

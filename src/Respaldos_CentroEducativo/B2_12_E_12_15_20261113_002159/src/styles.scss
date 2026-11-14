@@ -1,0 +1,105 @@
+/* You can add global styles to this file, and also import other style files */
+:root {
+  color-scheme: light;
+  font-family:
+    Inter,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+/* B2.12-E.12.7: Crear ciclo escolar */
+
+app-academic-configuration-page .cycle-manager {
+  display: grid;
+  gap: 1rem;
+  margin: 0 0 1.5rem;
+}
+
+app-academic-configuration-page .cycle-create-button {
+  width: fit-content;
+  padding: 0.7rem 1.1rem;
+  border: 0;
+  border-radius: 0.65rem;
+  background: #285987;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+app-academic-configuration-page .cycle-create-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+app-academic-configuration-page .cycle-create-form {
+  display: grid;
+  gap: 1rem;
+  padding: 1.2rem;
+  border: 1px solid #d4dce6;
+  border-radius: 0.9rem;
+  background: #f9fbfd;
+  color: #243446;
+}
+
+.cycle-create-form h3 {
+  margin: 0;
+}
+
+app-academic-configuration-page .cycle-create-fields {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+}
+
+.cycle-create-fields label {
+  display: grid;
+  gap: 0.4rem;
+  font-weight: 600;
+}
+
+.cycle-create-fields input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.7rem;
+  border: 1px solid #bac8d8;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #243446;
+  font: inherit;
+}
+
+app-academic-configuration-page .cycle-create-note {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+app-academic-configuration-page .cycle-create-error {
+  color: #9b2525;
+  font-weight: 600;
+}
+
+app-academic-configuration-page .cycle-create-success {
+  color: #18623b;
+  font-weight: 600;
+}

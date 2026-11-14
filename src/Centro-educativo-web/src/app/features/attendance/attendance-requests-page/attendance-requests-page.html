@@ -1,0 +1,284 @@
+<section class="requests-page">
+
+  <header class="page-header">
+
+    <div>
+      <p class="eyebrow">Gestión académica / Secretaría</p>
+      <h1>Solicitudes pendientes</h1>
+      <p>
+        Revisa los registros retroactivos antes de aprobar
+        su incorporación a la asistencia oficial.
+      </p>
+    </div>
+
+    <div class="header-actions">
+
+      <a routerLink="/dashboard"
+         class="secondary-button">
+        Volver al Dashboard
+      </a>
+
+      <button
+        type="button"
+        class="secondary-button"
+        [disabled]="cargandoLista || aprobando"
+        (click)="cargarPendientes()">
+        Actualizar lista
+      </button>
+
+    </div>
+  </header>
+
+  @if (mensajeExito) {
+    <div class="notice success" role="status">
+      {{ mensajeExito }}
+    </div>
+  }
+
+  @if (errorLista) {
+    <div class="notice error" role="alert">
+      {{ errorLista }}
+    </div>
+  }
+
+  @if (cargandoLista) {
+    <div class="empty-state">
+      Cargando solicitudes pendientes...
+    </div>
+  }
+  @else if (!errorLista && solicitudes.length === 0) {
+    <div class="empty-state">
+      <h2>No hay solicitudes pendientes</h2>
+      <p>
+        No existen solicitudes de asistencia retroactiva
+        pendientes de aprobación.
+      </p>
+    </div>
+  }
+  @else if (solicitudes.length > 0) {
+
+    <div class="requests-layout">
+
+      <section class="panel">
+
+        <div class="panel-heading">
+          <h2>Por revisar</h2>
+          <span class="counter">
+            {{ solicitudes.length }}
+          </span>
+        </div>
+
+        <div class="request-list">
+
+          @for (solicitud of solicitudes; track solicitud.solicitudId) {
+
+            <button
+              type="button"
+              class="request-card"
+              [class.selected]="
+                seleccionada?.solicitudId === solicitud.solicitudId
+              "
+              [disabled]="aprobando"
+              (click)="seleccionarSolicitud(solicitud)">
+
+              <span class="request-top">
+                <strong>Solicitud #{{ solicitud.solicitudId }}</strong>
+                <span class="pending-label">Pendiente</span>
+              </span>
+
+              <span class="request-group">
+                {{ solicitud.grado }} — {{ solicitud.seccion }}
+              </span>
+
+              <span class="request-meta">
+                Fecha: {{ formatearFecha(solicitud.fechaAsistencia) }}
+              </span>
+
+              <span class="request-meta">
+                Maestro: {{ solicitud.maestro }}
+              </span>
+
+              <span class="request-meta">
+                {{ solicitud.totalDetalles }} estudiantes
+              </span>
+
+            </button>
+
+          }
+
+        </div>
+      </section>
+
+      <section class="panel detail-panel">
+
+        @if (cargandoDetalle) {
+          <div class="empty-state small">
+            Cargando detalle de la solicitud...
+          </div>
+        }
+        @else if (errorDetalle) {
+          <div class="notice error" role="alert">
+            {{ errorDetalle }}
+          </div>
+        }
+        @else if (detalle) {
+
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Revisión de asistencia</p>
+              <h2>
+                Solicitud #{{ detalle.solicitud.solicitudId }}
+              </h2>
+            </div>
+          </div>
+
+          <div class="summary-grid">
+
+            <div>
+              <span>Fecha de asistencia</span>
+              <strong>
+                {{ formatearFecha(detalle.solicitud.fechaAsistencia) }}
+              </strong>
+            </div>
+
+            <div>
+              <span>Grupo</span>
+              <strong>
+                {{ detalle.solicitud.grado }} —
+                {{ detalle.solicitud.seccion }}
+              </strong>
+            </div>
+
+            <div>
+              <span>Solicitado por</span>
+              <strong>{{ detalle.solicitud.maestro }}</strong>
+            </div>
+
+            <div>
+              <span>Total de estudiantes</span>
+              <strong>{{ detalle.solicitud.totalDetalles }}</strong>
+            </div>
+
+          </div>
+
+          <div class="reason">
+            <strong>Motivo del Maestro</strong>
+            <p>{{ detalle.solicitud.motivo }}</p>
+          </div>
+
+          <h3>Detalle por estudiante</h3>
+
+          <div class="table-wrapper">
+
+            <table>
+              <thead>
+                <tr>
+                  <th>Estudiante</th>
+                  <th>Código MINEDUC</th>
+                  <th>Estado</th>
+                  <th>Observación</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                @for (estudiante of detalle.detalle;
+                      track estudiante.inscripcionEstudianteId) {
+
+                  <tr>
+                    <td>{{ estudiante.nombreCompleto }}</td>
+                    <td>{{ estudiante.codigoMineduc || '—' }}</td>
+                    <td>
+                      <span class="state-label">
+                        {{ etiquetaEstado(estudiante.estado) }}
+                      </span>
+                    </td>
+                    <td>{{ estudiante.observacion || '—' }}</td>
+                  </tr>
+
+                }
+              </tbody>
+            </table>
+
+          </div>
+
+          @if (
+            detalle.detalle.length !==
+            detalle.solicitud.totalDetalles
+          ) {
+            <div class="notice error">
+              El número de estudiantes no coincide con
+              el encabezado. No se permite aprobar.
+            </div>
+          }
+
+          <div class="approval-section">
+
+            <h3>Aprobación de Secretaría</h3>
+
+            <label for="comentarioResolucion">
+              Comentario de resolución
+            </label>
+
+            <textarea
+              id="comentarioResolucion"
+              name="comentarioResolucion"
+              [(ngModel)]="comentario"
+              [disabled]="aprobando"
+              rows="3"
+              maxlength="250"
+              placeholder="Describe la revisión realizada. Mínimo 10 caracteres.">
+            </textarea>
+
+            <label class="checkbox-line">
+
+              <input
+                type="checkbox"
+                name="confirmado"
+                [(ngModel)]="confirmado"
+                [disabled]="aprobando">
+
+              <span>
+                Confirmo que revisé los estudiantes y
+                autorizo registrar esta asistencia oficialmente.
+              </span>
+
+            </label>
+
+            @if (errorAprobacion) {
+              <div class="notice error" role="alert">
+                {{ errorAprobacion }}
+              </div>
+            }
+
+            <button
+              type="button"
+              class="primary-button"
+              [disabled]="!puedeAprobar"
+              (click)="aprobarSolicitud()">
+
+              {{ aprobando ? 'Aprobando solicitud...' : 'Aprobar solicitud' }}
+
+            </button>
+
+            <p class="approval-note">
+              La aprobación modifica la asistencia oficial.
+              La acción no debe ejecutarse dos veces.
+            </p>
+
+          </div>
+
+        }
+        @else {
+          <div class="empty-state small">
+            Selecciona una solicitud para revisar
+            sus estudiantes y estados de asistencia.
+          </div>
+        }
+
+      </section>
+
+    </div>
+
+  }
+
+</section>

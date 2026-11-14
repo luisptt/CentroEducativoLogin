@@ -9,8 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace CentroEducativo.Identity.Api.Controllers;
 
 [ApiController]
-[Authorize(
-    Roles = ApplicationRoles.Administrator)]
+[Authorize(Roles = ApplicationRoles.Administrator + "," + ApplicationRoles.Director)]
 [Route("api/academic")]
 public sealed class AcademicController
     : ControllerBase
@@ -40,6 +39,15 @@ public sealed class AcademicController
             academicScheduleReadService;
     }
 
+        [HttpGet("capabilities")]
+    public IActionResult GetCapabilities()
+    {
+        return Ok(new
+        {
+            canCreateCycles =
+                User.IsInRole(ApplicationRoles.Director)
+        });
+    }
     [HttpGet("cycles")]
     public async Task<IActionResult>
         GetCycles(
@@ -145,6 +153,7 @@ public sealed class AcademicController
         return Ok(schedule);
     }
 
+    [Authorize(Roles = ApplicationRoles.Administrator)]
     [HttpPut(
         "course-offers/{ofertaCursoId:long}/teacher-assignment")]
     [ProducesResponseType(
@@ -219,6 +228,7 @@ public sealed class AcademicController
             _ => BadRequest(error)
         };
     }
+    [Authorize(Roles = ApplicationRoles.Administrator)]
     [HttpPut(
         "schedules/{horarioAcademicoId:long}/publish")]
     [ProducesResponseType(

@@ -25,4 +25,13 @@ public interface IAttendanceWriteService
             ApproveAttendanceCorrectionCommand command,
             CancellationToken cancellationToken = default);
 
+
+    Task<RejectAttendanceCorrectionResult>
+        RejectCorrectionRequestAsync(
+            RejectAttendanceCorrectionCommand command,
+            CancellationToken cancellationToken = default);
+    Task<VoidRetroactiveAttendanceResult>
+        VoidRetroactiveRequestAsync(
+            VoidRetroactiveAttendanceCommand command,
+            CancellationToken cancellationToken = default);
 }

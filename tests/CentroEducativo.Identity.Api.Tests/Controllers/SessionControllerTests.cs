@@ -6,6 +6,11 @@ using CentroEducativo.Identity.Api.Domain.Constants;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using CentroEducativo.Identity.Api.Infrastructure.Security.Jwt;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.FileProviders;
+using Microsoft.Extensions.Hosting;
+
 
 namespace CentroEducativo.Identity.Api.Tests.Controllers;
 

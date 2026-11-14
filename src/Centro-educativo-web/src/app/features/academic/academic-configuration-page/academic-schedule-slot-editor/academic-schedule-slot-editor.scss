@@ -1,0 +1,155 @@
+:host {
+  display: block;
+  margin: 1.1rem 0;
+}
+
+.slot-editor {
+  padding: 1.2rem;
+  border: 1px solid #d7e0ec;
+  border-radius: .85rem;
+  background: #fff;
+  color: #20364e;
+}
+
+.editor-heading {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .8rem;
+  align-items: center;
+}
+
+h3 {
+  margin: 0 0 .45rem;
+  font-size: 1.08rem;
+}
+
+p {
+  line-height: 1.5;
+}
+
+.editor-heading p {
+  margin: 0;
+  color: #51667d;
+}
+
+.editor-state {
+  padding: .4rem .65rem;
+  border-radius: 1rem;
+  background: #eaf1fa;
+  font-size: .8rem;
+  font-weight: 700;
+}
+
+.course-progress {
+  display: flex;
+  gap: .6rem;
+  flex-wrap: wrap;
+  margin: 1rem 0;
+}
+
+.course-count {
+  display: flex;
+  gap: .5rem;
+  align-items: center;
+  border: 1px solid #d9e2ec;
+  border-radius: .5rem;
+  padding: .55rem .75rem;
+  background: #f6f9fc;
+  font-size: .84rem;
+}
+
+.course-count strong {
+  color: #275c88;
+}
+
+.editor-table-wrap {
+  overflow-x: auto;
+  border: 1px solid #dce4ed;
+  border-radius: .6rem;
+}
+
+table {
+  width: 100%;
+  min-width: 850px;
+  border-collapse: collapse;
+}
+
+th, td {
+  padding: .6rem;
+  border-bottom: 1px solid #e1e7ef;
+  border-right: 1px solid #e1e7ef;
+  text-align: left;
+}
+
+thead th {
+  background: #edf3fa;
+}
+
+.block-label {
+  min-width: 110px;
+  background: #f8fafc;
+}
+
+.block-label strong,
+.block-label span {
+  display: block;
+}
+
+.block-label span {
+  margin-top: .3rem;
+  font-size: .78rem;
+  color: #65788b;
+}
+
+.editable-cell select {
+  width: 100%;
+  min-width: 135px;
+  min-height: 40px;
+  padding: .5rem;
+  border: 1px solid #b9c9da;
+  border-radius: .45rem;
+  background: #fff;
+  color: #20364e;
+  font: inherit;
+  font-size: .83rem;
+}
+
+.editable-cell select:disabled {
+  background: #f3f5f7;
+}
+
+.break-cell {
+  background: #eef0f3;
+  text-align: center;
+  font-weight: 600;
+  color: #526173;
+}
+
+.error {
+  color: #a32020;
+  font-weight: 600;
+}
+
+.success {
+  color: #17683e;
+  font-weight: 600;
+}
+
+.notice,
+.editor-note {
+  color: #52667e;
+  font-size: .88rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

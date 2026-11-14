@@ -1,4 +1,5 @@
-﻿import {
+
+import {
   Routes
 } from '@angular/router';
 
@@ -11,6 +12,11 @@ import {
 } from './core/auth/role.guard';
 
 export const routes: Routes = [
+
+  // ==========================================
+  // RUTAS PUBLICAS
+  // ==========================================
+
   {
     path: 'login',
 
@@ -22,8 +28,23 @@ export const routes: Routes = [
       )
   },
 
-  // Se conserva fuera del nuevo layout
-  // porque pertenece al trabajo previo de operaciones.
+  // Esta ruta debe estar ANTES
+  // de las rutas protegidas y del comodin **.
+  {
+    path: 'session-unavailable',
+
+    loadComponent: () =>
+      import(
+        './features/authentication/session-unavailable-page/session-unavailable-page'
+      ).then(
+        module => module.SessionUnavailablePage
+      )
+  },
+
+  // ==========================================
+  // OPERACIONES
+  // ==========================================
+
   {
     path: 'operations',
 
@@ -39,6 +60,10 @@ export const routes: Routes = [
           module.OperationsDashboard
       )
   },
+
+  // ==========================================
+  // LAYOUT PRINCIPAL PROTEGIDO
+  // ==========================================
 
   {
     path: '',
@@ -56,6 +81,15 @@ export const routes: Routes = [
       ),
 
     children: [
+
+      // DASHBOARD
+      {
+        path: 'academic/students-by-grade',
+        canActivate: [roleGuard],
+        data: { roles: ['Secretaria', 'Director', 'Administrador'] },
+        loadComponent: () => import('./features/academic/alumnos-por-grado-page/alumnos-por-grado-page')
+          .then(module => module.AlumnosPorGradoPage)
+      },
       {
         path: 'dashboard',
 
@@ -68,6 +102,7 @@ export const routes: Routes = [
           )
       },
 
+      // REGISTRO DE USUARIOS
       {
         path: 'administration/users',
 
@@ -90,6 +125,7 @@ export const routes: Routes = [
           )
       },
 
+      // LISTADO DE USUARIOS
       {
         path: 'administration/users/list',
 
@@ -111,6 +147,186 @@ export const routes: Routes = [
           )
       },
 
+      // AUDITORIA DE USUARIOS
+      {
+        path: 'reports/deactivated-users',
+
+        canActivate: [
+          roleGuard
+        ],
+
+        data: {
+          roles: [
+            'Administrador'
+          ]
+        },
+
+        loadComponent: () =>
+          import(
+            './features/reports/deactivated-users-report-page/deactivated-users-report-page'
+          ).then(
+            module =>
+              module.DeactivatedUsersReportPage
+          )
+      },
+
+      {
+        path: 'attendance/staff',
+        canActivate: [roleGuard],
+        data: { roles: ['Administrador', 'Director', 'Secretaria', 'Maestro'] },
+        loadComponent: () =>
+          import('./features/attendance/attendance-staff-page/attendance-staff-page')
+            .then(module => module.AttendanceStaffPage)
+      },
+
+      {
+        path: 'planificaciones',
+        canActivate: [roleGuard],
+        data: { roles: ['Maestro', 'Director'] },
+        loadComponent: () =>
+          import('./features/planificaciones/planificaciones-page/planificaciones-page')
+            .then(module => module.PlanificacionesPage)
+      },
+
+      {
+        path: 'academic/my-classes',
+        canActivate: [roleGuard],
+        data: { roles: ['Maestro'] },
+        loadComponent: () =>
+          import('./features/academic/mis-clases-page/mis-clases-page')
+            .then(module => module.MisClasesPage)
+      },
+
+      {
+        path: 'attendance/direct-correction',
+        canActivate: [roleGuard],
+        data: { roles: ['Secretaria'] },
+        loadComponent: () =>
+          import('./features/attendance/attendance-direct-correction-page/attendance-direct-correction-page')
+            .then(module => module.AttendanceDirectCorrectionPage)
+      },
+
+      {
+        path: 'academic/students',
+        canActivate: [roleGuard],
+        data: { roles: ['Secretaria'] },
+        loadComponent: () =>
+          import('./features/academic/estudiantes-page/estudiantes-page')
+            .then(module => module.EstudiantesPage)
+      },
+
+      // SOLICITUDES PENDIENTES DE SECRETARIA
+      {
+        path: 'attendance/requests',
+
+        canActivate: [
+          roleGuard
+        ],
+
+        data: {
+          roles: [
+            'Secretaria'
+          ]
+        },
+
+        loadComponent: () =>
+          import(
+            './features/attendance/attendance-requests-page/attendance-requests-page'
+          ).then(
+            module => module.AttendanceRequestsPage
+          )
+      },
+
+      // REGISTRO DE ASISTENCIA DEL MAESTRO
+      {
+        path: 'attendance/register',
+
+        canActivate: [
+          roleGuard
+        ],
+
+        data: {
+          roles: [
+            'Maestro'
+          ]
+        },
+
+        loadComponent: () =>
+          import(
+            './features/attendance/attendance-register-page/attendance-register-page'
+          ).then(
+            module =>
+              module.AttendanceRegisterPage
+          )
+      },
+
+      // HISTORIAL DE CORRECCIONES
+      {
+        path: 'attendance/history',
+
+        canActivate: [
+          roleGuard
+        ],
+
+        data: {
+          roles: [
+            'Administrador',
+            'Director',
+            'Secretaria',
+            'Maestro'
+          ]
+        },
+
+        loadComponent: () =>
+          import(
+            './features/attendance/attendance-correction-history-page/attendance-correction-history-page'
+          ).then(
+            module => module.AttendanceCorrectionHistoryPage
+          )
+      },
+      // SOLICITUD DE CORRECCION DEL MAESTRO
+      {
+        path: 'attendance/correction-request',
+
+        canActivate: [
+          roleGuard
+        ],
+
+        data: {
+          roles: [
+            'Maestro'
+          ]
+        },
+
+        loadComponent: () =>
+          import(
+            './features/attendance/attendance-correction-request-page/attendance-correction-request-page'
+          ).then(
+            module => module.AttendanceCorrectionRequestPage
+          )
+      },
+      // CORRECCIONES DE ASISTENCIA - SECRETARIA
+      {
+        path: 'attendance/corrections',
+
+        canActivate: [
+          roleGuard
+        ],
+
+        data: {
+          roles: [
+            'Secretaria'
+          ]
+        },
+
+        loadComponent: () =>
+          import(
+            './features/attendance/attendance-corrections-page/attendance-corrections-page'
+          ).then(
+            module => module.AttendanceCorrectionsPage
+          )
+      },
+      // DASHBOARD DE ASISTENCIA
       {
         path: 'reports/attendance',
 
@@ -135,6 +351,7 @@ export const routes: Routes = [
           )
       },
 
+      // CONFIGURACION ACADEMICA
       {
         path: 'academic',
 
@@ -144,7 +361,8 @@ export const routes: Routes = [
 
         data: {
           roles: [
-            'Administrador'
+            'Administrador',
+            'Director'
           ]
         },
 
@@ -157,6 +375,7 @@ export const routes: Routes = [
           )
       },
 
+      // RUTA PRINCIPAL
       {
         path: '',
         pathMatch: 'full',
@@ -165,8 +384,14 @@ export const routes: Routes = [
     ]
   },
 
+  // ==========================================
+  // RUTA COMODIN: SIEMPRE AL FINAL
+  // ==========================================
+
   {
     path: '**',
     redirectTo: 'dashboard'
   }
 ];
+
+

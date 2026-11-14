@@ -40,6 +40,10 @@ import {
   CurrentSessionResponse
 } from '../../../core/session/session.models';
 
+import {
+  SessionLogoutService
+} from '../../../core/auth/session-logout.service';
+
 @Component({
   selector: 'app-operations-dashboard',
   imports: [RouterLink],
@@ -58,6 +62,9 @@ export class OperationsDashboard implements OnInit {
 
   private readonly router =
     inject(Router);
+  
+  private readonly sessionLogout =
+    inject(SessionLogoutService);
 
   readonly currentSession =
     signal<CurrentSessionResponse | null>(
@@ -145,11 +152,7 @@ export class OperationsDashboard implements OnInit {
   }
 
   logout(): void {
-    this.authSession.clear();
-
-    void this.router.navigateByUrl(
-      '/login'
-    );
+    this.sessionLogout.logout();
   }
 
   formatNumber(value: number): string {

@@ -1,3 +1,27 @@
+export interface AcademicGradeOption {
+  readonly gradoId: number;
+  readonly nivelEducativo: string;
+  readonly codigo: string;
+  readonly nombre: string;
+}
+
+export interface AcademicSectionOption {
+  readonly seccionId: number;
+  readonly codigo: string;
+  readonly nombre: string;
+}
+
+export interface AcademicGroupCatalogs {
+  readonly grades: readonly AcademicGradeOption[];
+  readonly sections: readonly AcademicSectionOption[];
+}
+
+export interface CreateAcademicGroupRequest {
+  readonly cicloEscolarId: number;
+  readonly gradoId: number;
+  readonly seccionId: number;
+  readonly cupo: number | null;
+}
 export interface AcademicCycle {
   readonly cicloEscolarId: number;
   readonly anio: number;
@@ -118,4 +142,13 @@ export interface PublishedSchedule {
 export interface PublishScheduleResponse {
   readonly changed: boolean;
   readonly schedule: PublishedSchedule;
+}
+export interface CreateAcademicCycleRequest {
+  readonly anio: number;
+  readonly fechaInicio: string;
+  readonly fechaFin: string;
+}
+
+export interface AcademicCapabilities {
+  readonly canCreateCycles: boolean;
 }

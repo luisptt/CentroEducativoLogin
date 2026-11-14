@@ -1,0 +1,116 @@
+<main>
+  <a routerLink="/dashboard">Volver al panel</a>
+  <h1>Mis clases</h1>
+
+  <form class="consulta" (ngSubmit)="consultar()">
+    <label>
+      Fecha de clase
+      <span class="calendario">
+        <input type="date" name="fecha" [ngModel]="fecha"
+          (ngModelChange)="cambiarFecha($event)" [max]="hoy" [disabled]="ocupado()" required>
+        <span class="fecha-visible" aria-hidden="true">{{ fechaVisible(fecha) || 'dd/mm/yyyy' }} ▾</span>
+      </span>
+    </label>
+    <button type="submit" [disabled]="ocupado() || !fecha || fecha > hoy">Consultar</button>
+  </form>
+
+  @if (mensaje()) { <p role="status">{{ mensaje() }}</p> }
+  @if (ocupado()) { <p role="status">Procesando…</p> }
+  @if (error()) { <p role="alert">{{ error() }}</p> }
+
+  @if (consultado() && !clases().length) {
+    <p>Sin clases asignadas para el {{ fechaVisible(fecha) }}.</p>
+  }
+
+  @if (clases().length) {
+    <ul class="clases">
+      @for (clase of clases(); track clase.horarioCursoId) {
+        <li>
+          <button type="button" (click)="seleccionar(clase)" [disabled]="ocupado()"
+            [attr.aria-pressed]="detalle()?.horarioCursoId === clase.horarioCursoId">
+            {{ clase.curso }} · Grupo {{ clase.grupoId }} · Bloque #{{ clase.horarioCursoId }}
+          </button>
+          <span>{{ clase.estado ?? 'Sin sesión' }}</span>
+        </li>
+      }
+    </ul>
+  }
+
+  @if (detalle(); as clase) {
+    <section>
+      <h2>{{ clase.curso }} · {{ fechaVisible(clase.fecha) }}</h2>
+      <p>Estado: {{ clase.estado ?? 'Sin sesión' }}</p>
+
+      @if (clase.sesionClaseId === null) {
+        <button type="button" [disabled]="ocupado()" (click)="guardar('ABRIR')">Abrir sesión</button>
+      }
+
+      @if (clase.estado === 'BORRADOR') {
+        <div class="formularios">
+          <form (ngSubmit)="guardar('ACTIVIDAD')">
+            <h3>Registrar actividad</h3>
+            <label>Tipo
+              <select name="tipo" [(ngModel)]="tipo">
+                @for (opcion of tipos; track opcion.valor) {
+                  <option [value]="opcion.valor">{{ opcion.etiqueta }}</option>
+                }
+              </select>
+            </label>
+            <label>Título <input name="titulo" [(ngModel)]="titulo" maxlength="180" required></label>
+            <label>Descripción
+              <textarea name="descripcion" [(ngModel)]="descripcion" required></textarea>
+            </label>
+            <button type="submit" [disabled]="ocupado() || !titulo.trim() || !descripcion.trim()">
+              Guardar actividad
+            </button>
+          </form>
+
+          <form (ngSubmit)="guardar('INCIDENCIA')">
+            <h3>Registrar incidencia</h3>
+            <label>Alcance
+              <select name="inscripcionId" [(ngModel)]="inscripcionId">
+                <option [ngValue]="null">Todo el grupo</option>
+                @for (estudiante of clase.estudiantes ?? []; track estudiante.inscripcionId) {
+                  <option [ngValue]="estudiante.inscripcionId">{{ estudiante.nombre }}</option>
+                }
+              </select>
+            </label>
+            <label>Descripción
+              <textarea name="incidencia" [(ngModel)]="incidencia" maxlength="1000" required></textarea>
+            </label>
+            <button type="submit" [disabled]="ocupado() || !incidencia.trim()">Guardar incidencia</button>
+          </form>
+        </div>
+      }
+
+      <h3>Actividades registradas</h3>
+      <ul>
+        @for (actividad of clase.actividades ?? []; track actividad.actividadId) {
+          <li><strong>{{ actividad.titulo }}</strong> · {{ actividad.tipo }} — {{ actividad.descripcion }}</li>
+        } @empty {
+          <li>Sin actividades registradas.</li>
+        }
+      </ul>
+
+      <h3>Incidencias registradas</h3>
+      <ul>
+        @for (registro of clase.incidencias ?? []; track registro.incidenciaId) {
+          <li><strong>{{ nombreEstudiante(clase, registro.inscripcionId) }}</strong> — {{ registro.descripcion }}</li>
+        } @empty {
+          <li>Sin incidencias registradas.</li>
+        }
+      </ul>
+
+      @if (clase.estado === 'BORRADOR') {
+        <button type="button" [disabled]="ocupado()"
+          (click)="confirmarCierre.showModal()">Cerrar sesión de clase</button>
+        <dialog #confirmarCierre>
+          <p>Al cerrar la sesión, termina el registro de actividades e incidencias.</p>
+          <button type="button" [disabled]="ocupado()"
+            (click)="confirmarCierre.close(); guardar('CERRAR')">Confirmar cierre</button>
+          <button type="button" (click)="confirmarCierre.close()">Cancelar</button>
+        </dialog>
+      }
+    </section>
+  }
+</main>

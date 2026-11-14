@@ -1,0 +1,157 @@
+<section class="slot-editor">
+  <div class="editor-heading">
+    <div>
+      <h3>Editor del horario en borrador</h3>
+      <p>
+        Selecciona un curso por período. Cada cambio se guarda
+        en SQL Server sin publicar el horario.
+      </p>
+    </div>
+    <span class="editor-state">
+      {{ schedule.header.estado }}
+    </span>
+  </div>
+
+  @if (hasSubgroups()) {
+    <p class="error">
+      Este horario contiene subgrupos. La edición de
+      subgrupos requiere un editor específico.
+    </p>
+  }
+
+  @if (!canEdit) {
+    <p class="notice">
+      La edición de borradores está reservada a Dirección.
+    </p>
+  }
+
+  @if (schedule.header.estado !== 'BORRADOR') {
+    <p class="notice">
+      Este horario ya no está en estado BORRADOR.
+      Su edición está bloqueada.
+    </p>
+  }
+
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+
+  @if (success()) {
+    <p class="success" role="status">{{ success() }}</p>
+  }
+
+  @if (saving()) {
+    <p class="notice" role="status">
+      Guardando cambio de horario...
+    </p>
+  }
+
+  <div class="course-progress">
+    @for (course of activeCourses(); track course.ofertaCursoId) {
+      <div class="course-count">
+        <span>{{ course.nombre }}</span>
+        <strong>
+          {{ assignedCount(course.ofertaCursoId) }}
+          /
+          {{ course.periodosSemanalesEsperados }}
+        </strong>
+      </div>
+    } @empty {
+      <p>No hay cursos asociados a esta clase.</p>
+    }
+  </div>
+
+  <div class="editor-table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Período</th>
+          @for (day of weekdays; track day.id) {
+            <th>{{ day.name }}</th>
+          }
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (block of schedule.blocks; track block.bloqueHorarioId) {
+          <tr>
+            <th class="block-label">
+              <strong>{{ block.nombre }}</strong>
+              <span>
+                {{ block.horaInicio.slice(0, 5) }}
+                -
+                {{ block.horaFin.slice(0, 5) }}
+              </span>
+            </th>
+
+            @if (block.tipo === 'RECESO') {
+              <td colspan="5" class="break-cell">
+                Receso — no disponible para asignaciones
+              </td>
+            } @else {
+              @for (day of weekdays; track day.id) {
+                <td class="editable-cell">
+                  <label
+                    class="visually-hidden"
+                    [for]="
+                      'periodo-' + day.id + '-' +
+                      block.bloqueHorarioId
+                    ">
+                    Curso para {{ day.name }},
+                    {{ block.nombre }}
+                  </label>
+
+                  <select
+                    [id]="
+                      'periodo-' + day.id + '-' +
+                      block.bloqueHorarioId
+                    "
+                    [disabled]="!canModify()"
+                    (change)="
+                      onSlotChange(
+                        $event,
+                        day.id,
+                        block.bloqueHorarioId
+                      )
+                    ">
+
+                    <option
+                      value=""
+                      [selected]="currentOffer(day.id, block.bloqueHorarioId) === null">
+                      Sin asignar
+                    </option>
+
+                    @for (
+                      course of activeCourses();
+                      track course.ofertaCursoId
+                    ) {
+                      <option
+                        [value]="course.ofertaCursoId"
+                        [selected]="currentOffer(day.id, block.bloqueHorarioId) === course.ofertaCursoId"
+                        [disabled]="
+                          assignedCount(course.ofertaCursoId) >=
+                            course.periodosSemanalesEsperados &&
+                          currentOffer(
+                            day.id,
+                            block.bloqueHorarioId
+                          ) !== course.ofertaCursoId
+                        ">
+                        {{ course.nombre }}
+                      </option>
+                    }
+                  </select>
+                </td>
+              }
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <p class="editor-note">
+    Para quitar un curso, selecciona "Sin asignar".
+    Los períodos de recreo no pueden modificarse.
+    El horario deberá completarse antes de su publicación.
+  </p>
+</section>

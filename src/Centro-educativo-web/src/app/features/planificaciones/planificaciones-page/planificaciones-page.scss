@@ -1,0 +1,9 @@
+main { max-width: 76rem; margin: 0 auto; padding: 1.5rem; }
+.tabla { overflow-x: auto; margin-block: 1rem; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: .65rem; text-align: left; vertical-align: top; border-bottom: 1px solid #d4dce6; }
+input, button, textarea { font: inherit; }
+button { padding: .35rem .65rem; }
+textarea { display: block; width: min(100%, 36rem); min-height: 5rem; margin-block: .5rem; }
+.acciones { display: flex; flex-wrap: wrap; gap: .5rem; }
+[role='alert'] { color: #a52626; }

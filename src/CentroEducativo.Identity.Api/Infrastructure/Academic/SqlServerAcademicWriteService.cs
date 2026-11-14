@@ -68,6 +68,12 @@ public sealed class SqlServerAcademicWriteService
                         var sqlTransaction =
                             (SqlTransaction)
                             transaction.GetDbTransaction();
+                        await AcademicTeacherConflictGuard
+                            .AcquireAsync(
+                                connection,
+                                sqlTransaction,
+                                cancellationToken);
+
 
                         var offer =
                             await GetOfferAsync(
@@ -197,7 +203,24 @@ public sealed class SqlServerAcademicWriteService
                                 command,
                                 cancellationToken);
 
-                        _auditOutboxService.Enqueue(
+                        
+                        if (await AcademicTeacherConflictGuard
+                            .HasConflictForOfferAsync(
+                                connection,
+                                sqlTransaction,
+                                command.OfertaCursoId,
+                                cancellationToken))
+                        {
+                            await transaction.RollbackAsync(
+                                cancellationToken);
+
+                            finalResult = AssignTeacherResult.Failure(
+                                "Assignment.TeacherScheduleConflict",
+                                "El docente tiene otra clase en el mismo horario.");
+
+                            return;
+                        }
+_auditOutboxService.Enqueue(
                             new AuditEvent(
                                 EventType:
                                     current is null

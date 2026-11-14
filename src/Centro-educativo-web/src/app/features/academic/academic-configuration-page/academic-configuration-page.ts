@@ -1,3 +1,6 @@
+import { AcademicScheduleSlotEditorComponent } from './academic-schedule-slot-editor/academic-schedule-slot-editor';
+import { AcademicScheduleDraftComponent } from './academic-schedule-draft/academic-schedule-draft';
+import { AcademicCourseManagementComponent } from './academic-course-management/academic-course-management';
 import {
   Component,
   inject,
@@ -17,6 +20,8 @@ import {
   AcademicCourse,
   AcademicCycle,
   AcademicGroup,
+  AcademicGradeOption,
+  AcademicSectionOption,
   AcademicSchedule,
   AcademicScheduleEntry,
   AcademicTeacher
@@ -27,10 +32,13 @@ import {
   mapApiError
 } from '../../../core/http/api-error';
 
+import {
+  AcademicDatePickerComponent
+} from './academic-date-picker/academic-date-picker';
 @Component({
   selector:
     'app-academic-configuration-page',
-  imports: [],
+  imports: [AcademicScheduleSlotEditorComponent, AcademicScheduleDraftComponent, AcademicCourseManagementComponent, AcademicDatePickerComponent],
   templateUrl:
     './academic-configuration-page.html',
   styleUrl:
@@ -45,6 +53,43 @@ export class AcademicConfigurationPage
   readonly selectedAcademicView =
     signal<'courses' | 'schedule'>('courses');
 
+  readonly canCreateCycle = signal(false);
+  readonly showCreateCycle = signal(false);
+  readonly creatingCycle = signal(false);
+
+  readonly newCycleYear =
+    signal(String(new Date().getFullYear() + 1));
+
+  readonly newCycleStart = signal('');
+  readonly newCycleEnd = signal('');
+
+  readonly cycleCreationError =
+    signal<string | null>(null);
+
+  readonly cycleCreationSuccess =
+    signal<string | null>(null);
+  readonly availableGrades =
+    signal<readonly AcademicGradeOption[]>([]);
+
+  readonly availableSections =
+    signal<readonly AcademicSectionOption[]>([]);
+
+  readonly showCreateGroup = signal(false);
+  readonly loadingGroupCatalogs = signal(false);
+  readonly creatingGroup = signal(false);
+
+  readonly newGroupGradeId = signal('');
+  readonly newGroupSectionId = signal('');
+  readonly newGroupCapacity = signal('');
+
+  readonly groupCatalogError =
+    signal<string | null>(null);
+
+  readonly groupCreationError =
+    signal<string | null>(null);
+
+  readonly groupCreationSuccess =
+    signal<string | null>(null);
   readonly cycles =
     signal<readonly AcademicCycle[]>([]);
 
@@ -138,6 +183,7 @@ export class AcademicConfigurationPage
     signal<string | null>(null);
 
   ngOnInit(): void {
+    this.checkCycleCreationPermission();
     this.loadTeachers();
     this.loadCycles();
   }
@@ -511,6 +557,319 @@ export class AcademicConfigurationPage
       });
   }
 
+  private checkCycleCreationPermission(): void {
+    this.academicApi.getCapabilities().subscribe({
+      next: capabilities => {
+        this.canCreateCycle.set(
+          capabilities.canCreateCycles
+        );
+      },
+      error: () => {
+        this.canCreateCycle.set(false);
+      }
+    });
+  }
+
+  toggleNewCycle(): void {
+    this.showCreateCycle.update(value => !value);
+    this.cycleCreationError.set(null);
+    this.cycleCreationSuccess.set(null);
+  }
+
+  submitNewCycle(event: Event): void {
+    event.preventDefault();
+
+    if (this.creatingCycle()) {
+      return;
+    }
+
+    this.cycleCreationError.set(null);
+    this.cycleCreationSuccess.set(null);
+
+    const anio = Number(this.newCycleYear());
+    const fechaInicio = this.newCycleStart();
+    const fechaFin = this.newCycleEnd();
+
+    if (
+      !Number.isInteger(anio) ||
+      anio < 2000 ||
+      anio > 2100
+    ) {
+      this.cycleCreationError.set(
+        'El año debe estar entre 2000 y 2100.'
+      );
+      return;
+    }
+
+    const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+
+    if (
+      !datePattern.test(fechaInicio) ||
+      !datePattern.test(fechaFin) ||
+      fechaInicio.substring(0, 4) !== String(anio) ||
+      fechaFin.substring(0, 4) !== String(anio) ||
+      fechaFin < fechaInicio
+    ) {
+      this.cycleCreationError.set(
+        'Las fechas deben pertenecer al año seleccionado y la fecha final no puede ser anterior a la inicial.'
+      );
+      return;
+    }
+
+    this.creatingCycle.set(true);
+
+    this.academicApi.createCycle({
+      anio,
+      fechaInicio,
+      fechaFin
+    })
+    .pipe(
+      finalize(() => this.creatingCycle.set(false))
+    )
+    .subscribe({
+      next: created => {
+        this.cycleCreationSuccess.set(
+          `Ciclo escolar ${created.anio} creado correctamente. Está inactivo.`
+        );
+
+        this.showCreateCycle.set(false);
+        this.loadCycles();
+      },
+      error: (requestError: { status?: number }) => {
+        if (requestError.status === 409) {
+          this.cycleCreationError.set(
+            'Ya existe un ciclo escolar con este año.'
+          );
+        } else if (requestError.status === 403) {
+          this.cycleCreationError.set(
+            'No tienes permisos para crear ciclos escolares.'
+          );
+        } else if (requestError.status === 400) {
+          this.cycleCreationError.set(
+            'Revisa el año y las fechas del ciclo escolar.'
+          );
+        } else {
+          this.cycleCreationError.set(
+            'No fue posible crear el ciclo escolar.'
+          );
+        }
+      }
+    });
+  }
+  onAssignmentDateSelected(value: string): void {
+    this.assignmentDate.set(value);
+    this.actionError.set(null);
+    this.actionSuccess.set(null);
+  }
+
+  onPublicationDateSelected(value: string): void {
+    this.publicationDate.set(value);
+    this.publicationError.set(null);
+    this.publicationSuccess.set(null);
+  }
+  toggleCreateGroup(): void {
+    if (!this.canCreateCycle()) {
+      return;
+    }
+
+    const open = !this.showCreateGroup();
+
+    this.showCreateGroup.set(open);
+    this.groupCreationError.set(null);
+    this.groupCreationSuccess.set(null);
+
+    if (
+      open &&
+      (
+        this.availableGrades().length === 0 ||
+        this.availableSections().length === 0
+      )
+    ) {
+      this.loadGroupCatalogs();
+    }
+  }
+
+  private loadGroupCatalogs(): void {
+    this.loadingGroupCatalogs.set(true);
+    this.groupCatalogError.set(null);
+
+    this.academicApi.getGroupCatalogs()
+      .pipe(
+        finalize(
+          () => this.loadingGroupCatalogs.set(false)
+        )
+      )
+      .subscribe({
+        next: catalogs => {
+          this.availableGrades.set(catalogs.grades);
+          this.availableSections.set(catalogs.sections);
+
+          if (
+            catalogs.grades.length === 0 ||
+            catalogs.sections.length === 0
+          ) {
+            this.groupCatalogError.set(
+              'No hay grados o secciones disponibles.'
+            );
+          }
+        },
+
+        error: () => {
+          this.groupCatalogError.set(
+            'No fue posible cargar los grados y secciones. ' +
+            'Comprueba que el backend actualizado esté ejecutándose.'
+          );
+        }
+      });
+  }
+
+  submitNewGroup(event: Event): void {
+    event.preventDefault();
+
+    if (
+      !this.canCreateCycle() ||
+      this.creatingGroup() ||
+      this.loadingGroupCatalogs() ||
+      this.groupCatalogError()
+    ) {
+      return;
+    }
+
+    this.groupCreationError.set(null);
+    this.groupCreationSuccess.set(null);
+
+    const cycle = this.selectedCycle();
+
+    if (!cycle) {
+      this.groupCreationError.set(
+        'Selecciona un ciclo escolar.'
+      );
+      return;
+    }
+
+    const gradoId = Number(
+      this.newGroupGradeId()
+    );
+
+    const seccionId = Number(
+      this.newGroupSectionId()
+    );
+
+    if (
+      !Number.isInteger(gradoId) ||
+      !Number.isInteger(seccionId) ||
+      !this.availableGrades().some(
+        grade => grade.gradoId === gradoId
+      ) ||
+      !this.availableSections().some(
+        section => section.seccionId === seccionId
+      )
+    ) {
+      this.groupCreationError.set(
+        'Selecciona un grado y una sección válidos.'
+      );
+      return;
+    }
+
+    const capacityText =
+      this.newGroupCapacity().trim();
+
+    let cupo: number | null = null;
+
+    if (capacityText !== '') {
+      if (!/^\d+$/.test(capacityText)) {
+        this.groupCreationError.set(
+          'El cupo debe ser un número entero positivo.'
+        );
+        return;
+      }
+
+      cupo = Number(capacityText);
+
+      if (
+        !Number.isSafeInteger(cupo) ||
+        cupo < 1 ||
+        cupo > 32767
+      ) {
+        this.groupCreationError.set(
+          'El cupo debe estar entre 1 y 32767.'
+        );
+        return;
+      }
+    }
+
+    this.creatingGroup.set(true);
+
+    this.academicApi.createGroup({
+      cicloEscolarId: cycle.cicloEscolarId,
+      gradoId,
+      seccionId,
+      cupo
+    })
+    .pipe(
+      finalize(
+        () => this.creatingGroup.set(false)
+      )
+    )
+    .subscribe({
+      next: created => {
+        this.groupCreationSuccess.set(
+          `${created.gradoNombre}, ` +
+          `${created.seccionNombre}, ` +
+          `ciclo ${cycle.anio}: clase creada correctamente.`
+        );
+
+        this.showCreateGroup.set(false);
+
+        this.newGroupGradeId.set('');
+        this.newGroupSectionId.set('');
+        this.newGroupCapacity.set('');
+
+        this.loadGroups(cycle.cicloEscolarId);
+      },
+
+      error: (requestError: { status?: number }) => {
+        switch (requestError.status) {
+          case 400:
+            this.groupCreationError.set(
+              'Los datos de la clase no son válidos.'
+            );
+            break;
+
+          case 401:
+            this.groupCreationError.set(
+              'Tu sesión ha expirado. Cierra sesión ' +
+              'e inicia sesión nuevamente.'
+            );
+            break;
+
+          case 403:
+            this.groupCreationError.set(
+              'No tienes permisos para crear clases.'
+            );
+            break;
+
+          case 404:
+            this.groupCreationError.set(
+              'El grado, sección o ciclo no está disponible.'
+            );
+            break;
+
+          case 409:
+            this.groupCreationError.set(
+              'Esta clase ya existe en el ciclo seleccionado.'
+            );
+            break;
+
+          default:
+            this.groupCreationError.set(
+              'No fue posible crear la clase.'
+            );
+            break;
+        }
+      }
+    });
+  }
   private loadCycles(): void {
     this.loadingCycles.set(true);
     this.error.set(null);
@@ -575,6 +934,13 @@ export class AcademicConfigurationPage
       });
   }
 
+  refreshAcademicScheduleAfterDraft(): void {
+    const group = this.selectedGroup();
+
+    if (group) {
+      this.loadSchedule(group.gradoSeccionCicloId);
+    }
+  }
   private loadGroups(
     cicloEscolarId: number
   ): void {

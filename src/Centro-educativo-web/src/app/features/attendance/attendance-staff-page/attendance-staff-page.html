@@ -1,0 +1,88 @@
+<main>
+  <a routerLink="/dashboard">Volver al panel</a>
+  <h1>Asistencia del personal</h1>
+
+  @if (error()) { <p role="alert">{{ error() }}</p> }
+  @if (message()) { <p role="status">{{ message() }}</p> }
+
+  @if (maestro()) {
+    <button type="button" (click)="markEntry()" [disabled]="busy()">Marcar mi entrada de hoy</button>
+  }
+
+  @if (gestor()) {
+    <form (ngSubmit)="load()">
+      <label>
+        Fecha
+        <span class="fecha-con-calendario">
+          <input
+            class="fecha-nativa"
+            type="date"
+            name="fecha"
+            [(ngModel)]="fecha"
+            required
+            [disabled]="busy()"
+          >
+          <span class="fecha-visible" aria-hidden="true">
+            {{ formatDate(fecha) || 'dd/m/yyyy' }} <span>▾</span>
+          </span>
+        </span>
+      </label>
+      <button type="submit" [disabled]="busy() || !fecha">Consultar</button>
+    </form>
+
+    @if (loadedDate && fecha === loadedDate) {
+      @if (rows().length === 0) {
+        <p>Sin fichas institucionales para esta fecha.</p>
+      } @else {
+        <div class="table">
+          <table>
+            <thead><tr><th>Usuario</th><th>Estado</th><th>Entrada</th><th>Observación</th><th>Autorización</th><th>Acciones</th></tr></thead>
+            <tbody>
+              @for (row of rows(); track row.personalId) {
+                <tr>
+                  <td>{{ row.usuario }}</td>
+                  <td>{{ row.estado ?? 'Sin registro' }}</td>
+                  <td>{{ row.horaEntrada ?? '—' }}</td>
+                  <td>{{ row.observacion ?? '—' }}</td>
+                  <td>{{ row.docente && row.version ? (row.autorizado ? 'Autorizada' : 'Pendiente') : '—' }}</td>
+                  <td>
+                    @if (row.docente && row.version && !row.autorizado) {
+                      <button type="button" (click)="approve(row)" [disabled]="busy()">Autorizar</button>
+                    }
+                    @if (row.version || (administrador() && !row.docente)) {
+                      <button type="button" (click)="edit(row)" [disabled]="busy()">
+                        {{ row.version ? 'Corregir' : 'Registrar' }}
+                      </button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      @if (selected(); as row) {
+        <form (ngSubmit)="save()">
+          <h2>{{ row.version ? 'Corregir' : 'Registrar' }} asistencia de {{ row.usuario }}</h2>
+          <label>Estado
+            <select name="estado" [(ngModel)]="estado">
+              @for (option of estados; track option) { <option [value]="option">{{ option }}</option> }
+            </select>
+          </label>
+          @if (requiresTime()) {
+            <label>Hora de entrada <input name="hora" type="time" step="1" [(ngModel)]="horaEntrada" required></label>
+          }
+          <label>Observación <textarea name="observacion" maxlength="500" [(ngModel)]="observacion"></textarea></label>
+          @if (row.version) {
+            <label>Motivo <textarea name="motivo" maxlength="500" [(ngModel)]="motivo" required></textarea></label>
+          }
+          <button type="submit" [disabled]="busy() || (requiresTime() && !horaEntrada) || (!!row.version && !motivo.trim())">
+            Guardar
+          </button>
+          <button type="button" (click)="selected.set(null)" [disabled]="busy()">Cancelar</button>
+        </form>
+      }
+    }
+  }
+</main>

@@ -1,0 +1,10 @@
+section { margin-block: 1.25rem; padding-top: .75rem; border-top: 1px solid #d4dce6; }
+li { margin-block: .5rem; }
+li > span { margin-inline-end: .75rem; }
+li > p { margin-block: .3rem; }
+fieldset { display: grid; gap: .75rem; border: 0; padding: 0; margin: 0; min-width: 0; }
+label { display: grid; gap: .25rem; max-width: 40rem; }
+textarea, input, button { font: inherit; }
+textarea { min-height: 4rem; }
+button { justify-self: start; padding: .4rem .6rem; }
+[role='alert'] { color: #a52626; }

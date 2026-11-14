@@ -1,0 +1,58 @@
+:host {
+  display: block;
+  margin-bottom: 1.2rem;
+}
+
+.draft-panel {
+  display: grid;
+  gap: .7rem;
+  padding: 1.2rem;
+  border: 1px solid #d4dfea;
+  border-radius: .8rem;
+  background: #f8fbff;
+  color: #24384c;
+}
+
+h3, p {
+  margin: 0;
+}
+
+h3 {
+  font-size: 1.05rem;
+}
+
+p {
+  line-height: 1.5;
+}
+
+button {
+  width: fit-content;
+  border: 0;
+  border-radius: .55rem;
+  padding: .7rem 1rem;
+  background: #285987;
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.success {
+  color: #17683e;
+  font-weight: 600;
+}
+
+.error {
+  color: #a32020;
+  font-weight: 600;
+}
+
+.note {
+  font-size: .88rem;
+  color: #617187;
+}

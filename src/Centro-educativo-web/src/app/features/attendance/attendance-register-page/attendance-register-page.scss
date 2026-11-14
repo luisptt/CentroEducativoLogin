@@ -1,0 +1,263 @@
+:host {
+  display: block;
+}
+
+.attendance-page {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1rem;
+  color: #243246;
+}
+
+.page-header,
+.section-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.page-header h1 {
+  margin: 0.25rem 0;
+  font-size: 1.8rem;
+}
+
+.page-header p,
+.section-heading p {
+  margin: 0.4rem 0;
+  color: #65758a;
+}
+
+.eyebrow {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.panel {
+  padding: 1.5rem;
+  border: 1px solid #dde5ee;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.panel h2 {
+  margin: 0 0 1.25rem;
+  font-size: 1.15rem;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.field label {
+  font-weight: 600;
+}
+
+input[type="date"],
+input[type="text"],
+select,
+textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  color: #243246;
+  font: inherit;
+  box-sizing: border-box;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid #658cac;
+  outline-offset: 1px;
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 1rem 0;
+}
+
+.summary span,
+.total {
+  padding: 0.45rem 0.75rem;
+  border-radius: 8px;
+  background: #eef3f8;
+  font-size: 0.85rem;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 700px;
+}
+
+th,
+td {
+  padding: 0.8rem;
+  text-align: left;
+  border-bottom: 1px solid #e6edf4;
+}
+
+th {
+  background: #f4f7fb;
+  font-size: 0.85rem;
+}
+
+td strong {
+  font-weight: 600;
+}
+
+td select {
+  min-width: 170px;
+}
+
+.confirmation {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  margin: 1.2rem 0;
+}
+
+.confirmation input {
+  margin-top: 0.25rem;
+}
+
+.primary-button {
+  padding: 0.8rem 1.2rem;
+  border: none;
+  border-radius: 9px;
+  background: #326589;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primary-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.back-link {
+  padding: 0.65rem 1rem;
+  color: #326589;
+  border: 1px solid #b9cbdc;
+  border-radius: 9px;
+  text-decoration: none;
+}
+
+.notice,
+.message {
+  margin-top: 1rem;
+  padding: 0.9rem 1rem;
+  border-radius: 9px;
+}
+
+.notice {
+  background: #edf4fa;
+  color: #305674;
+}
+
+.error {
+  background: #fff0f0;
+  color: #922c2c;
+}
+
+.success {
+  background: #eaf6ef;
+  color: #23633e;
+}
+
+.helper {
+  margin-top: 1rem;
+  font-size: 0.85rem;
+  color: #65758a;
+}
+
+@media (max-width: 720px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .page-header,
+  .section-heading {
+    flex-direction: column;
+  }
+
+  .panel {
+    padding: 1rem;
+  }
+}
+
+/* Campo de fecha DD/MM/YYYY */
+.fecha-control {
+  position: relative;
+  width: 100%;
+}
+
+.fecha-control input[type="text"] {
+  padding-right: 3.5rem;
+}
+
+.boton-calendario {
+  position: absolute;
+  right: 0.55rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #326589;
+  cursor: pointer;
+}
+
+.boton-calendario:hover:not(:disabled) {
+  background: #eef3f8;
+}
+
+.boton-calendario:focus-visible {
+  outline: 2px solid #326589;
+  outline-offset: 2px;
+}
+
+.boton-calendario:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.fecha-control .fecha-nativa {
+  position: absolute;
+  right: 2rem;
+  top: 50%;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}

@@ -1,0 +1,185 @@
+
+<section class="auditoria">
+
+  <header class="encabezado">
+
+    <div>
+      <p class="subtitulo">
+        Administración / Auditoría
+      </p>
+
+      <h1>
+        Auditoría de usuarios desactivados
+      </h1>
+
+      <p class="descripcion">
+        Consulta de desactivaciones lógicas
+        registradas en el Centro Educativo.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="boton-actualizar"
+      (click)="cargarReporte()"
+      [disabled]="cargando()">
+      Actualizar reporte
+    </button>
+
+  </header>
+
+  <!-- RESUMEN -->
+
+  <div class="resumen">
+
+    <div class="tarjeta-resumen">
+      <span>
+        Desactivaciones registradas
+      </span>
+
+      <strong>
+        {{ registros().length }}
+      </strong>
+    </div>
+
+    <div class="tarjeta-resumen">
+      <span>
+        Origen de información
+      </span>
+
+      <strong>
+        SQL Server - Auditoría
+      </strong>
+    </div>
+
+    <div class="tarjeta-resumen">
+      <span>
+        Acceso permitido
+      </span>
+
+      <strong>
+        Administrador
+      </strong>
+    </div>
+
+  </div>
+
+  <!-- CARGANDO -->
+
+  @if (cargando()) {
+
+    <div class="mensaje" role="status">
+      Consultando eventos de auditoría...
+    </div>
+
+  }
+
+  <!-- ERROR -->
+
+  @if (error()) {
+
+    <div class="mensaje-error" role="alert">
+      {{ error() }}
+    </div>
+
+  }
+
+  <!-- RESULTADOS -->
+
+  @if (!cargando() && !error() && cargado()) {
+
+    @if (registros().length === 0) {
+
+      <div class="mensaje">
+        No se encontraron usuarios desactivados.
+      </div>
+
+    } @else {
+
+      <div class="tabla-contenedor">
+
+        <table>
+
+          <thead>
+            <tr>
+              <th>Usuario desactivado</th>
+              <th>Responsable</th>
+              <th>Rol</th>
+              <th>Fecha UTC</th>
+              <th>Identificador de auditoría</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            @for (registro of registros(); track $index) {
+
+              <tr>
+
+                <td>
+                  <strong>
+                    {{ registro.usuarioDesactivado }}
+                  </strong>
+                </td>
+
+                <td>
+                  {{
+                    registro.desactivadoPor
+                    ?? 'No disponible'
+                  }}
+                </td>
+
+                <td>
+                  <span class="etiqueta-rol">
+                    {{
+                      registro.rolResponsable
+                      ?? 'No disponible'
+                    }}
+                  </span>
+                </td>
+
+                <td>
+                  {{
+                    registro.fechaDesactivacionUtc
+                    | date:'dd/MM/yyyy HH:mm':'UTC'
+                  }}
+                </td>
+
+                <td class="correlacion">
+                  {{
+                    registro.identificadorAuditoria
+                    ?? 'No disponible'
+                  }}
+                </td>
+
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    }
+
+  }
+
+  <!-- PIE DE PANTALLA -->
+
+  <footer class="pie-reporte">
+
+    <p>
+      Reporte de solo lectura. Muestra eventos
+      exitosos de desactivación asociados a
+      usuarios actualmente inactivos.
+    </p>
+
+    <a routerLink="/administration/users/list">
+      Volver al listado de usuarios
+    </a>
+
+  </footer>
+
+</section>

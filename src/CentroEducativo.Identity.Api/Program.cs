@@ -1,3 +1,5 @@
+using System.Net;
+using Microsoft.AspNetCore.HttpOverrides;
 using CentroEducativo.Identity.Api.Domain.Entities;
 using CentroEducativo.Identity.Api.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
@@ -26,9 +28,40 @@ using CentroEducativo.Identity.Api.Infrastructure.Academic;
 using CentroEducativo.Identity.Api.Application.Abstractions.Reports;
 using CentroEducativo.Identity.Api.Infrastructure.Reports;
 
-
-
 var builder = WebApplication.CreateBuilder(args);
+
+// Configuración opcional del proxy inverso.
+// En Production, el valor se proporcionará
+// mediante ReverseProxy__KnownProxyIp.
+var trustedProxyIpText =
+    builder.Configuration["ReverseProxy:KnownProxyIp"];
+
+if (!string.IsNullOrWhiteSpace(trustedProxyIpText))
+{
+    if (!IPAddress.TryParse(
+        trustedProxyIpText,
+        out var trustedProxyIp))
+    {
+        throw new InvalidOperationException(
+            "ReverseProxy:KnownProxyIp no contiene una IP válida.");
+    }
+
+    builder.Services.Configure<ForwardedHeadersOptions>(
+        options =>
+        {
+            options.ForwardedHeaders =
+                ForwardedHeaders.XForwardedFor |
+                ForwardedHeaders.XForwardedProto;
+
+            options.ForwardLimit = 1;
+
+            // Aceptar encabezados solamente
+            // del proxy configurado.
+            options.KnownNetworks.Clear();
+            options.KnownProxies.Clear();
+            options.KnownProxies.Add(trustedProxyIp);
+        });
+}
 
 builder.WebHost.ConfigureKestrel(options =>
 {
@@ -206,6 +239,24 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<
     IAcademicWriteService,
     SqlServerAcademicWriteService>();
+builder.Services.AddScoped<
+    IAcademicCycleManagementService,
+    SqlServerAcademicCycleManagementService>();
+builder.Services.AddScoped<
+    IAcademicGroupManagementService,
+    SqlServerAcademicGroupManagementService>();
+builder.Services.AddScoped<
+    IAcademicCourseManagementService,
+    SqlServerAcademicCourseManagementService>();
+builder.Services.AddScoped<
+    IAcademicScheduleDraftManagementService,
+    SqlServerAcademicScheduleDraftManagementService>();
+builder.Services.AddScoped<
+    IAcademicScheduleSlotService,
+    SqlServerAcademicScheduleSlotService>();
+builder.Services.AddScoped<
+    IAcademicDemoCycleSwitchService,
+    SqlServerAcademicDemoCycleSwitchService>();
 
 builder.Services.AddScoped<
     IAcademicScheduleReadService>(
@@ -291,6 +342,10 @@ builder.Services
     .ValidateOnStart();
 
 builder.Services.AddScoped<
+    IRefreshSessionService,
+    RefreshSessionService>();
+
+builder.Services.AddScoped<
     IAuthenticatorSetupService,
     AuthenticatorSetupService>();
 
@@ -317,6 +372,8 @@ await using (var scope = app.Services.CreateAsyncScope())
 
     await identitySeeder.SeedAsync();
 }
+
+app.UseForwardedHeaders();
 
 app.UseMiddleware<CorrelationIdMiddleware>();
 

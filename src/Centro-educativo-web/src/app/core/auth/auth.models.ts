@@ -1,3 +1,4 @@
+
 export type AuthenticationChallengePurpose =
   | 'setupAuthenticator'
   | 'verifyAuthenticator';
@@ -28,10 +29,15 @@ export interface MfaVerificationRequest {
   readonly code: string;
 }
 
+/**
+ * JWT entregado después de verificar MFA.
+ *
+ * El Refresh Token no forma parte de
+ * esta respuesta. El backend lo establece
+ * mediante una cookie HttpOnly.
+ */
 export interface AuthenticationTokenResponse {
   readonly tokenType: string;
   readonly accessToken: string;
   readonly accessTokenExpiresAtUtc: string;
-  readonly refreshToken: string;
-  readonly refreshTokenExpiresAtUtc: string;
 }

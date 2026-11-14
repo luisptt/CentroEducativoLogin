@@ -31,6 +31,10 @@ import {
   CurrentSessionResponse
 } from '../../../core/session/session.models';
 
+import {
+  SessionLogoutService
+} from '../../../core/auth/session-logout.service';
+
 interface DashboardOption {
   readonly title: string;
   readonly description: string;
@@ -58,6 +62,9 @@ export class DashboardPage implements OnInit {
   readonly currentSession =
     signal<CurrentSessionResponse | null>(null);
 
+  private readonly sessionLogout =
+  inject(SessionLogoutService);
+
   readonly loading = signal(true);
 
   readonly error =
@@ -65,6 +72,34 @@ export class DashboardPage implements OnInit {
 
   private readonly options:
     readonly DashboardOption[] = [
+      {
+        title: 'Planificaciones',
+        description: 'Cargar y revisar planificaciones por bimestre.',
+        route: '/planificaciones',
+        roles: ['Maestro', 'Director'],
+        enabled: true
+      },
+      {
+        title: 'Corrección directa de asistencia',
+        description: 'Consultar y corregir un registro oficial de asistencia estudiantil.',
+        route: '/attendance/direct-correction',
+        roles: ['Secretaria'],
+        enabled: true
+      },
+      {
+        title: 'Alumnos por grado',
+        description: 'Consultar matrículas y encargados por ciclo, grado y sección.',
+        route: '/academic/students-by-grade',
+        roles: ['Secretaria', 'Director', 'Administrador'],
+        enabled: true
+      },
+      {
+        title: 'Estudiantes y matrículas',
+        description: 'Consultar estudiantes, matricularlos y vincular encargados.',
+        route: '/academic/students',
+        roles: ['Secretaria'],
+        enabled: true
+      },
       {
         title: 'Gestión de usuarios',
         description:
@@ -84,14 +119,12 @@ export class DashboardPage implements OnInit {
         enabled: true
       },
       {
-        title: 'Asistencia administrativa',
+        title: 'Asistencia del personal',
         description:
-          'Gestionar asistencia del personal institucional.',
+          'Marcar entradas y gestionar registros de asistencia según el rol.',
         route: '/attendance/staff',
-        roles: [
-          'Administrador'
-        ],
-        enabled: false
+        roles: ['Administrador', 'Director', 'Secretaria', 'Maestro'],
+        enabled: true
       },
       {
         title: 'Consultas académicas',
@@ -112,7 +145,7 @@ export class DashboardPage implements OnInit {
         roles: [
           'Secretaria'
         ],
-        enabled: false
+        enabled: true
       },
       {
         title: 'Correcciones de asistencia',
@@ -122,7 +155,7 @@ export class DashboardPage implements OnInit {
         roles: [
           'Secretaria'
         ],
-        enabled: false
+        enabled: true
       },
       {
         title: 'Mis clases',
@@ -132,7 +165,7 @@ export class DashboardPage implements OnInit {
         roles: [
           'Maestro'
         ],
-        enabled: false
+        enabled: true
       },
       {
         title: 'Registrar asistencia',
@@ -142,7 +175,7 @@ export class DashboardPage implements OnInit {
         roles: [
           'Maestro'
         ],
-        enabled: false
+        enabled: true
       },
       {
         title: 'Solicitar corrección',
@@ -152,12 +185,12 @@ export class DashboardPage implements OnInit {
         roles: [
           'Maestro'
         ],
-        enabled: false
+        enabled: true
       },
       {
-        title: 'Historial de asistencia',
+        title: 'Historial de correcciones',
         description:
-          'Consultar el historial permitido según el rol.',
+          'Consultar solicitudes de corrección y sus resoluciones.',
         route: '/attendance/history',
         roles: [
           'Administrador',
@@ -165,7 +198,7 @@ export class DashboardPage implements OnInit {
           'Secretaria',
           'Maestro'
         ],
-        enabled: false
+        enabled: true
       },
       {
         title: 'Dashboard de asistencia',
@@ -220,11 +253,7 @@ export class DashboardPage implements OnInit {
   }
 
   logout(): void {
-    this.authSession.clear();
-
-    void this.router.navigateByUrl(
-      '/login'
-    );
+  this.sessionLogout.logout();
   }
 
   private loadSession(): void {

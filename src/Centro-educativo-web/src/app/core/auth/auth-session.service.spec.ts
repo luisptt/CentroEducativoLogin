@@ -1,3 +1,4 @@
+
 import { TestBed } from '@angular/core/testing';
 
 import {
@@ -127,13 +128,6 @@ function createTokenResponse(
     accessTokenExpiresAtUtc:
       new Date(
         Date.now() + 10 * 60_000
-      ).toISOString(),
-
-    refreshToken: 'refresh-token-for-unit-test',
-
-    refreshTokenExpiresAtUtc:
-      new Date(
-        Date.now() + 7 * 24 * 60 * 60_000
       ).toISOString(),
 
     ...overrides

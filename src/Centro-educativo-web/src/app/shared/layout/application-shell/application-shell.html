@@ -49,55 +49,51 @@
         <span class="disabled-link">
           Asistencia administrativa
         </span>
+
+        <a
+          routerLink="/reports/deactivated-users"
+          routerLinkActive="active-link">
+          Auditoría de usuarios
+        </a>
+        <a routerLink="/attendance/history" routerLinkActive="active-link">Historial de correcciones</a>
       }
 
       @if (isDirector()) {
 
-        <span class="disabled-link">
-          Consultas académicas
-        </span>
+        <a
+          routerLink="/academic"
+          routerLinkActive="active-link">
+          Configuración académica
+        </a>
 
         <span class="disabled-link">
           Asistencia
         </span>
 
-        <span class="disabled-link">
-          Historial
-        </span>
+        <a routerLink="/attendance/history" routerLinkActive="active-link">Historial de correcciones</a>
       }
 
       @if (isSecretary()) {
 
-        <span class="disabled-link">
-          Solicitudes pendientes
-        </span>
+        <a routerLink="/attendance/requests" routerLinkActive="active-link">Solicitudes pendientes</a>
 
-        <span class="disabled-link">
-          Correcciones
-        </span>
+        <a routerLink="/attendance/corrections" routerLinkActive="active-link">Correcciones de asistencia</a>
 
-        <span class="disabled-link">
-          Historial
-        </span>
+        <a routerLink="/attendance/history" routerLinkActive="active-link">Historial de correcciones</a>
       }
 
       @if (isTeacher()) {
 
-        <span class="disabled-link">
-          Mis clases
-        </span>
+        <a routerLink="/academic/my-classes" routerLinkActive="active">Mis clases</a>
 
-        <span class="disabled-link">
+        <a routerLink="/attendance/register"
+           routerLinkActive="active-link">
           Registrar asistencia
-        </span>
+        </a>
 
-        <span class="disabled-link">
-          Solicitar corrección
-        </span>
+        <a routerLink="/attendance/correction-request" routerLinkActive="active-link">Solicitar corrección</a>
 
-        <span class="disabled-link">
-          Historial
-        </span>
+        <a routerLink="/attendance/history" routerLinkActive="active-link">Historial de correcciones</a>
       }
 
     </nav>

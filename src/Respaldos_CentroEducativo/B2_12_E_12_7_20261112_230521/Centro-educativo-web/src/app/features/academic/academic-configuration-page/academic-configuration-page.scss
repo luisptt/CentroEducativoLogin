@@ -1,0 +1,696 @@
+﻿:host {
+  display: block;
+}
+
+.academic-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.page-heading,
+.academic-section {
+  background: #ffffff;
+  border: 1px solid #e4e7ec;
+  border-radius: 16px;
+  padding: 24px;
+}
+
+.page-heading h1,
+.section-heading h2 {
+  margin: 0;
+  color: #1d2939;
+}
+
+.page-heading p,
+.section-heading p {
+  color: #667085;
+  margin-bottom: 0;
+}
+
+.eyebrow {
+  color: #475467;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin: 0 0 8px;
+  text-transform: uppercase;
+}
+
+.section-heading {
+  margin-bottom: 20px;
+}
+
+/* CICLOS Y GRUPOS */
+
+.cycle-grid,
+.groups-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.cycle-grid {
+  grid-template-columns:
+    repeat(
+      auto-fit,
+      minmax(180px, 1fr)
+    );
+}
+
+.groups-grid {
+  grid-template-columns:
+    repeat(
+      auto-fit,
+      minmax(260px, 1fr)
+    );
+}
+
+.cycle-card,
+.group-card {
+  background: #f9fafb;
+  border: 1px solid #d0d5dd;
+  border-radius: 12px;
+  cursor: pointer;
+  padding: 16px;
+  text-align: left;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.cycle-card:hover,
+.group-card:hover {
+  background: #f2f4f7;
+  border-color: #98a2b3;
+}
+
+.cycle-card.selected,
+.group-card.selected {
+  background: #ffffff;
+  border-color: #344054;
+  box-shadow:
+    0 0 0 2px
+    rgba(52, 64, 84, 0.12);
+}
+
+.cycle-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cycle-card strong {
+  color: #1d2939;
+  font-size: 1.3rem;
+}
+
+.cycle-card small {
+  color: #667085;
+}
+
+.group-card {
+  align-items: center;
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+}
+
+.group-card div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.group-card strong {
+  color: #1d2939;
+}
+
+.group-card span {
+  color: #667085;
+}
+
+.group-stats {
+  white-space: nowrap;
+}
+
+/* BADGES */
+
+.active-badge,
+.inactive-badge,
+.unassigned-badge {
+  border-radius: 999px;
+  display: inline-flex;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 4px 9px;
+  width: fit-content;
+}
+
+.active-badge {
+  background: #ecfdf3;
+  color: #027a48;
+}
+
+.inactive-badge {
+  background: #f2f4f7;
+  color: #475467;
+}
+
+.unassigned-badge {
+  background: #fffaeb;
+  color: #b54708;
+}
+
+/* ESTADOS */
+
+.status-card {
+  background: #f9fafb;
+  border: 1px solid #eaecf0;
+  border-radius: 12px;
+  color: #344054;
+  padding: 16px;
+}
+
+.error-card {
+  background: #fef3f2;
+  border-color: #fecdca;
+  color: #b42318;
+}
+
+.success-card {
+  background: #ecfdf3;
+  border-color: #abefc6;
+  color: #027a48;
+  margin-bottom: 16px;
+}
+
+/* CABECERA CURSOS */
+
+.courses-heading {
+  align-items: flex-start;
+  display: flex;
+  gap: 24px;
+  justify-content: space-between;
+}
+
+.assignment-date {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 220px;
+}
+
+.assignment-date label {
+  color: #344054;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.assignment-date input {
+  background: #ffffff;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  color: #344054;
+  font: inherit;
+  padding: 9px 10px;
+}
+
+.assignment-date small {
+  color: #667085;
+}
+
+.assignment-date input:focus,
+.teacher-assignment select:focus {
+  border-color: #667085;
+  outline: 2px solid
+    rgba(102, 112, 133, 0.15);
+}
+
+/* TABLA DE CURSOS */
+
+.courses-table-wrapper {
+  overflow-x: auto;
+}
+
+.courses-table {
+  border-collapse: collapse;
+  min-width: 900px;
+  width: 100%;
+}
+
+.courses-table th,
+.courses-table td {
+  border-bottom: 1px solid #eaecf0;
+  padding: 14px 12px;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.courses-table th {
+  background: #f9fafb;
+  color: #475467;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.courses-table td {
+  color: #344054;
+}
+
+.courses-table tbody tr:hover {
+  background: #fcfcfd;
+}
+
+.assigned-teacher {
+  color: #344054;
+  font-weight: 600;
+}
+
+/* ASIGNACIÃ“N DOCENTE */
+
+.teacher-assignment {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  min-width: 340px;
+}
+
+.teacher-assignment select {
+  background: #ffffff;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  color: #344054;
+  flex: 1;
+  font: inherit;
+  min-width: 210px;
+  padding: 9px 10px;
+}
+
+.assign-button {
+  background: #344054;
+  border: 0;
+  border-radius: 8px;
+  color: #ffffff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  padding: 9px 14px;
+  white-space: nowrap;
+}
+
+.assign-button:hover:not(:disabled) {
+  background: #1d2939;
+}
+
+.assign-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+/* HORARIO SEMANAL */
+
+.schedule-section {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.schedule-heading {
+  align-items: flex-start;
+  display: flex;
+  gap: 24px;
+  justify-content: space-between;
+}
+
+.schedule-heading .section-heading {
+  margin-bottom: 0;
+}
+
+.schedule-metadata {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.schedule-metadata > span {
+  background: #f2f4f7;
+  border-radius: 999px;
+  color: #475467;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 6px 10px;
+}
+
+.schedule-status.draft {
+  background: #fffaeb;
+  color: #b54708;
+}
+
+.schedule-status.published {
+  background: #ecfdf3;
+  color: #027a48;
+}
+
+/* PUBLICACIÃ“N DEL HORARIO */
+
+.schedule-publication {
+  align-items: flex-end;
+  background: #f9fafb;
+  border: 1px solid #eaecf0;
+  border-radius: 12px;
+  display: flex;
+  gap: 24px;
+  justify-content: space-between;
+  padding: 16px;
+}
+
+.publication-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.publication-copy strong {
+  color: #1d2939;
+}
+
+.publication-copy span {
+  color: #667085;
+  font-size: 0.82rem;
+}
+
+.publication-controls {
+  align-items: flex-end;
+  display: flex;
+  gap: 10px;
+}
+
+.publication-controls label {
+  color: #344054;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.publication-controls input {
+  background: #ffffff;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  color: #344054;
+  font: inherit;
+  padding: 9px 10px;
+}
+
+
+/* CONTENEDOR DE HORARIO */
+
+.schedule-table-wrapper {
+  border: 1px solid #e4e7ec;
+  border-radius: 12px;
+  overflow-x: auto;
+}
+
+.schedule-table {
+  border-collapse: collapse;
+  min-width: 1120px;
+  table-layout: fixed;
+  width: 100%;
+}
+
+.schedule-table th,
+.schedule-table td {
+  border-bottom: 1px solid #eaecf0;
+  border-right: 1px solid #eaecf0;
+}
+
+.schedule-table th:last-child,
+.schedule-table td:last-child {
+  border-right: 0;
+}
+
+.schedule-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.schedule-table thead th {
+  background: #f9fafb;
+  color: #344054;
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 13px 10px;
+  text-align: center;
+}
+
+.schedule-table .time-column {
+  width: 125px;
+}
+
+/* COLUMNA DE HORAS */
+
+.time-cell {
+  background: #fcfcfd;
+  color: #344054;
+  padding: 12px 8px;
+  text-align: center;
+  vertical-align: middle;
+  width: 125px;
+}
+
+.time-cell strong,
+.time-cell span,
+.time-cell small {
+  display: block;
+}
+
+.time-cell strong {
+  font-size: 0.82rem;
+}
+
+.time-cell span {
+  color: #667085;
+  font-size: 0.78rem;
+  margin-top: 2px;
+}
+
+.time-cell small {
+  color: #98a2b3;
+  font-size: 0.7rem;
+  margin-top: 5px;
+}
+
+/* CELDAS DE CURSOS */
+
+.schedule-cell {
+  background: #ffffff;
+  min-width: 180px;
+  padding: 8px;
+  vertical-align: top;
+}
+
+.schedule-entry {
+  background: #f8fafc;
+  border: 1px solid #e4e7ec;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-height: 66px;
+  padding: 9px;
+}
+
+.schedule-entry + .schedule-entry {
+  margin-top: 7px;
+}
+
+.schedule-entry strong {
+  color: #1d2939;
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.schedule-entry small {
+  color: #667085;
+  font-size: 0.7rem;
+  line-height: 1.3;
+}
+
+.schedule-entry.group-entry {
+  background: #f9fafb;
+  border-style: dashed;
+}
+
+.schedule-group {
+  color: #475467;
+  font-size: 0.67rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.empty-schedule-cell {
+  align-items: center;
+  color: #98a2b3;
+  display: flex;
+  justify-content: center;
+  min-height: 66px;
+}
+
+/* RECESOS */
+
+.recess-row .time-cell {
+  background: #f2f4f7;
+}
+
+.schedule-recess {
+  background: #f2f4f7;
+  color: #475467;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 10px 16px;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+/* NOTA DEL HORARIO */
+
+.schedule-note {
+  background: #f9fafb;
+  border: 1px solid #eaecf0;
+  border-radius: 10px;
+  color: #667085;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  padding: 12px 14px;
+}
+
+.schedule-note strong {
+  color: #344054;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+
+    .schedule-publication {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .publication-controls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .publish-button {
+    width: 100%;
+  }
+
+  .courses-heading,
+  .schedule-heading {
+    flex-direction: column;
+  }
+
+  .assignment-date {
+    width: 100%;
+  }
+
+  .schedule-metadata {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 700px) {
+  .page-heading,
+  .academic-section {
+    padding: 18px;
+  }
+
+  .group-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .teacher-assignment {
+    align-items: stretch;
+    flex-direction: column;
+    min-width: 260px;
+  }
+
+  .teacher-assignment select {
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+/* SELECTOR DE VISTA ACADÃ‰MICA */
+
+.academic-view-selector {
+  padding-bottom: 16px;
+  padding-top: 16px;
+}
+
+.selected-group-heading {
+  align-items: center;
+  display: flex;
+  gap: 24px;
+  justify-content: space-between;
+}
+
+.selected-group-heading .section-heading {
+  margin-bottom: 0;
+}
+
+.academic-view-tabs {
+  background: #f2f4f7;
+  border-radius: 10px;
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+}
+
+.academic-view-tab {
+  background: transparent;
+  border: 0;
+  border-radius: 7px;
+  color: #667085;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 9px 16px;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.academic-view-tab:hover {
+  color: #344054;
+}
+
+.academic-view-tab.active {
+  background: #ffffff;
+  box-shadow:
+    0 1px 3px
+    rgba(16, 24, 40, 0.12);
+  color: #1d2939;
+}
+
+@media (max-width: 700px) {
+  .selected-group-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .academic-view-tabs {
+    display: flex;
+    width: 100%;
+  }
+
+  .academic-view-tab {
+    flex: 1;
+  }
+}

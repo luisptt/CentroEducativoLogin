@@ -1,3 +1,4 @@
+
 import {
   Component,
   computed,
@@ -22,12 +23,20 @@ import {
 } from '../../../core/auth/auth-session.service';
 
 import {
+  SessionLogoutService
+} from '../../../core/auth/session-logout.service';
+
+import {
   SessionApiService
 } from '../../../core/session/session-api.service';
 
 import {
   CurrentSessionResponse
 } from '../../../core/session/session.models';
+
+import {
+  HttpErrorResponse
+} from '@angular/common/http';
 
 @Component({
   selector: 'app-application-shell',
@@ -40,11 +49,15 @@ import {
   styleUrl: './application-shell.scss'
 })
 export class ApplicationShell implements OnInit {
+
   private readonly sessionApi =
     inject(SessionApiService);
 
   private readonly authSession =
     inject(AuthSessionService);
+
+  private readonly sessionLogout =
+    inject(SessionLogoutService);
 
   private readonly router =
     inject(Router);
@@ -90,19 +103,29 @@ export class ApplicationShell implements OnInit {
           ?.roles.join(', ') ?? ''
     );
 
+  readonly loggingOut =
+    this.sessionLogout.loggingOut;
+
   ngOnInit(): void {
     this.loadSession();
   }
 
+  /**
+   * Cerrar sesion desde el menu principal.
+   *
+   * La revocacion del Refresh Token se
+   * realiza mediante SessionLogoutService.
+   */
   logout(): void {
-    this.authSession.clear();
-
-    void this.router.navigateByUrl(
-      '/login'
-    );
+    this.sessionLogout.logout();
   }
 
+  /**
+   * Recuperar los datos del usuario
+   * autenticado y sus roles actuales.
+   */
   private loadSession(): void {
+
     this.loading.set(true);
 
     this.sessionApi
@@ -113,17 +136,43 @@ export class ApplicationShell implements OnInit {
         )
       )
       .subscribe({
+
         next: response => {
           this.currentSession.set(
             response
           );
         },
 
-        error: () => {
-          this.authSession.clear();
+        
+        error: (error: unknown) => {
 
-          void this.router.navigateByUrl(
-            '/login'
+          // La API confirmó que el JWT no es válido.
+          if (
+            error instanceof HttpErrorResponse &&
+            error.status === 401
+          ) {
+            this.authSession.clear();
+
+            void this.router.navigateByUrl(
+              '/login'
+            );
+
+            return;
+          }
+
+          // Ante fallos temporales, no afirmar que
+          // el usuario cerró sesión ni borrar el JWT.
+          // Tampoco mostrar información protegida.
+          this.currentSession.set(null);
+
+          void this.router.navigate(
+            ['/session-unavailable'],
+            {
+              queryParams: {
+                returnUrl:
+                  this.router.url || '/dashboard'
+              }
+            }
           );
         }
       });

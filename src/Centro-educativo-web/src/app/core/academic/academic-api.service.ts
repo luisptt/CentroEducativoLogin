@@ -14,7 +14,11 @@ import {
 import {
   AcademicCourse,
   AcademicCycle,
+  AcademicCapabilities,
+  CreateAcademicCycleRequest,
   AcademicGroup,
+  AcademicGroupCatalogs,
+  CreateAcademicGroupRequest,
   AcademicSchedule,
   AcademicTeacher,
   AssignTeacherRequest,
@@ -104,4 +108,34 @@ export class AcademicApiService {
       `${gradoSeccionCicloId}/schedule`
     );
   }  
+
+  getCapabilities(): Observable<AcademicCapabilities> {
+    return this.http.get<AcademicCapabilities>(
+      '/api/academic/capabilities'
+    );
+  }
+
+  createCycle(
+    request: CreateAcademicCycleRequest
+  ): Observable<AcademicCycle> {
+    return this.http.post<AcademicCycle>(
+      '/api/academic/cycle-management',
+      request
+    );
+  }
+
+  getGroupCatalogs(): Observable<AcademicGroupCatalogs> {
+    return this.http.get<AcademicGroupCatalogs>(
+      '/api/academic/group-management/catalogs'
+    );
+  }
+
+  createGroup(
+    request: CreateAcademicGroupRequest
+  ): Observable<AcademicGroup> {
+    return this.http.post<AcademicGroup>(
+      '/api/academic/group-management',
+      request
+    );
+  }
 }

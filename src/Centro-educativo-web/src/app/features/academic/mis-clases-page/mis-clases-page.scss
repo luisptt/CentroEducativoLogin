@@ -1,0 +1,18 @@
+main { max-width: 72rem; margin: 0 auto; padding: 1.5rem; }
+.consulta { display: flex; align-items: end; flex-wrap: wrap; gap: .75rem; }
+label { display: grid; gap: .25rem; }
+button, select, input, textarea { font: inherit; padding: .4rem .6rem; }
+button { cursor: pointer; }
+.clases { padding: 0; list-style: none; }
+.clases li { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-block: .5rem; }
+.formularios { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1rem; }
+.formularios form { display: grid; gap: .75rem; align-content: start; border: 1px solid #d4dce6; border-radius: .5rem; padding: 1rem; }
+.formularios h3 { margin: 0; }
+textarea { min-height: 5rem; resize: vertical; }
+[role='alert'] { color: #a52626; }
+.calendario { display: inline-grid; position: relative; }
+.calendario input, .fecha-visible { grid-area: 1 / 1; }
+.fecha-visible { padding: .4rem .6rem; border: 1px solid #767676; border-radius: 2px; background: #fff; pointer-events: none; }
+.calendario input { position: relative; z-index: 1; opacity: 0; cursor: pointer; }
+.calendario input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; cursor: pointer; }
+.calendario:focus-within .fecha-visible { outline: 2px solid #2259a5; outline-offset: 2px; }

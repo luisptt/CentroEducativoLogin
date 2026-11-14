@@ -1,0 +1,410 @@
+<section class="corrections-page">
+
+  <header class="page-heading">
+    <p class="eyebrow">Gestión académica / Secretaría</p>
+
+    <h1>Correcciones de asistencia</h1>
+
+    <p>
+      Revisa y resuelve las solicitudes enviadas por los maestros.
+    </p>
+  </header>
+
+  <section class="panel">
+
+    <div class="section-heading">
+      <div>
+        <h2>Solicitudes pendientes</h2>
+
+        <p>
+          Registros: {{ solicitudes().length }}
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="secondary-button"
+        [disabled]="cargandoLista() || procesando()"
+        (click)="cargarPendientes()">
+        {{ cargandoLista() ? 'Actualizando...' : 'Actualizar' }}
+      </button>
+    </div>
+
+    @if (errorLista()) {
+      <div class="alert error" role="alert">
+        {{ errorLista() }}
+      </div>
+    }
+
+    @if (cargandoLista()) {
+
+      <p class="empty-message">
+        Consultando solicitudes pendientes...
+      </p>
+
+    } @else if (solicitudes().length === 0 && !errorLista()) {
+
+      <p class="empty-message">
+        No hay solicitudes de corrección pendientes.
+      </p>
+
+    } @else {
+
+      <div class="table-wrapper">
+
+        <table>
+          <thead>
+            <tr>
+              <th>Solicitud</th>
+              <th>Fecha</th>
+              <th>Estudiante</th>
+              <th>Maestro</th>
+              <th>Cambio solicitado</th>
+              <th>Estado</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            @for (item of solicitudes(); track item.solicitudId) {
+
+              <tr>
+                <td><strong>#{{ item.solicitudId }}</strong></td>
+
+                <td>{{ formatearFecha(item.fecha) }}</td>
+
+                <td>{{ item.estudiante }}</td>
+
+                <td>{{ item.maestro }}</td>
+
+                <td>
+                  {{ item.estadoActual }}
+                  <span aria-hidden="true">→</span>
+                  <strong>{{ item.estadoSolicitado }}</strong>
+                </td>
+
+                <td>
+                  <span class="status pending">
+                    {{ item.estadoSolicitud }}
+                  </span>
+                </td>
+
+                <td>
+                  <button
+                    type="button"
+                    class="link-button"
+                    [disabled]="cargandoDetalle() || procesando()"
+                    (click)="verDetalle(item)">
+                    Revisar
+                  </button>
+                </td>
+              </tr>
+
+            }
+
+          </tbody>
+        </table>
+
+      </div>
+
+    }
+
+  </section>
+
+  @if (resultado(); as resuelto) {
+
+    <div class="alert success" role="status">
+
+      <strong>Solicitud resuelta correctamente.</strong>
+
+      <p>
+        Solicitud #{{ resuelto.solicitudId }}
+        — Estado: {{ resuelto.estadoSolicitud }}
+      </p>
+
+      <p class="correlation">
+        CorrelationId: {{ resuelto.correlationId }}
+      </p>
+
+    </div>
+
+  }
+
+  @if (cargandoDetalle()) {
+    <section class="panel">
+      <p>Consultando detalle de la solicitud...</p>
+    </section>
+  }
+
+  @if (errorDetalle()) {
+    <div class="alert error" role="alert">
+      {{ errorDetalle() }}
+    </div>
+  }
+
+  @if (detalle(); as solicitud) {
+
+    <section class="panel detail-panel">
+
+      <div class="section-heading">
+
+        <div>
+          <p class="eyebrow">Revisión de Secretaría</p>
+          <h2>Solicitud #{{ solicitud.solicitudId }}</h2>
+        </div>
+
+        <button
+          type="button"
+          class="secondary-button"
+          [disabled]="procesando()"
+          (click)="cerrarDetalle()">
+          Cerrar
+        </button>
+
+      </div>
+
+      <div class="detail-grid">
+
+        <div>
+          <span>Estudiante</span>
+          <strong>{{ solicitud.estudiante }}</strong>
+        </div>
+
+        <div>
+          <span>Maestro solicitante</span>
+          <strong>{{ solicitud.maestro }}</strong>
+        </div>
+
+        <div>
+          <span>Fecha de asistencia</span>
+          <strong>{{ formatearFecha(solicitud.fecha) }}</strong>
+        </div>
+
+        <div>
+          <span>Grupo</span>
+          <strong>
+            {{ solicitud.grado || 'No disponible' }}
+            / {{ solicitud.seccion || 'No disponible' }}
+          </strong>
+        </div>
+
+        <div>
+          <span>Estado anterior</span>
+          <strong>{{ solicitud.estadoActual }}</strong>
+        </div>
+
+        <div>
+          <span>Estado solicitado</span>
+          <strong>{{ solicitud.estadoSolicitado }}</strong>
+        </div>
+
+        <div>
+          <span>Estado oficial vigente</span>
+          <strong>
+            {{ solicitud.estadoOficialVigente || 'No disponible' }}
+          </strong>
+        </div>
+
+        <div>
+          <span>Fecha de solicitud</span>
+          <strong>
+            {{ formatearFechaHora(solicitud.solicitadoEnUtc) }}
+          </strong>
+        </div>
+
+      </div>
+
+      <div class="notes">
+        <h3>Motivo del Maestro</h3>
+        <p>{{ solicitud.motivo }}</p>
+      </div>
+
+      <div class="notes">
+        <h3>Observación solicitada</h3>
+        <p>
+          {{ solicitud.observacionSolicitada || 'Sin observación' }}
+        </p>
+      </div>
+
+      <div class="resolution">
+
+        <h3>Resolver solicitud</h3>
+
+        <label for="comentario-resolucion">
+          Comentario de resolución
+        </label>
+
+        <textarea
+          id="comentario-resolucion"
+          name="comentarioResolucion"
+          [(ngModel)]="comentarioResolucion"
+          minlength="10"
+          maxlength="500"
+          rows="4"
+          [disabled]="procesando()"
+          placeholder="Explica la decisión tomada sobre esta solicitud.">
+        </textarea>
+
+        <p class="helper">
+          Obligatorio en esta pantalla: entre 10 y 500 caracteres.
+        </p>
+
+        <p class="helper">
+          Aprobar modifica la asistencia oficial.
+          Rechazar conserva el estado actual.
+        </p>
+
+        @if (errorAccion()) {
+          <div class="alert error" role="alert">
+            {{ errorAccion() }}
+          </div>
+        }
+
+        <div class="actions">
+
+          <button
+            type="button"
+            class="approve-button"
+            [disabled]="procesando()"
+            (click)="resolver('APROBAR')">
+            {{ procesando() ? 'Procesando...' : 'Aprobar solicitud' }}
+          </button>
+
+          <button
+            type="button"
+            class="reject-button"
+            [disabled]="procesando()"
+            (click)="resolver('RECHAZAR')">
+            Rechazar solicitud
+          </button>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  }
+
+</section>
+
+<!-- CONFIRMACION INTEGRADA EN LA PAGINA -->
+
+<dialog
+  #dialogoConfirmacion
+  class="modal-confirmacion"
+  aria-labelledby="titulo-confirmacion"
+  aria-describedby="descripcion-confirmacion"
+  (cancel)="cancelarConfirmacion()">
+
+  @if (accionConfirmacion(); as accion) {
+
+    <div class="modal-contenido">
+
+      <div class="modal-encabezado">
+
+        <span class="modal-etiqueta">
+          Gestión académica / Secretaría
+        </span>
+
+        <h2 id="titulo-confirmacion">
+          @if (accion === 'APROBAR') {
+            Confirmar aprobación
+          } @else {
+            Confirmar rechazo
+          }
+        </h2>
+
+      </div>
+
+      <div class="modal-cuerpo">
+
+        <p id="descripcion-confirmacion">
+
+          Estás por
+          <strong>
+            {{ accion === 'APROBAR' ? 'aprobar' : 'rechazar' }}
+          </strong>
+          la solicitud de corrección
+          <strong>#{{ detalle()?.solicitudId }}</strong>.
+
+        </p>
+
+        <div class="modal-resumen">
+
+          <div>
+            <span>Estado oficial actual</span>
+            <strong>
+              {{ detalle()?.estadoOficialVigente }}
+            </strong>
+          </div>
+
+          <div>
+            <span>Estado solicitado</span>
+            <strong>
+              {{ detalle()?.estadoSolicitado }}
+            </strong>
+          </div>
+
+        </div>
+
+        @if (accion === 'APROBAR') {
+
+          <p class="modal-advertencia aprobar">
+            Al confirmar, se actualizará la asistencia
+            oficial y se registrará la resolución
+            en el historial y la auditoría.
+          </p>
+
+        } @else {
+
+          <p class="modal-advertencia rechazar">
+            Al confirmar, la solicitud quedará rechazada
+            y la asistencia oficial permanecerá sin cambios.
+          </p>
+
+        }
+
+        <div class="modal-comentario">
+
+          <span>Comentario de resolución</span>
+
+          <p>{{ comentarioResolucion.trim() }}</p>
+
+        </div>
+
+      </div>
+
+      <div class="modal-acciones">
+
+        <button
+          type="button"
+          class="modal-cancelar"
+          autofocus
+          (click)="cancelarConfirmacion()">
+          Cancelar
+        </button>
+
+        <button
+          type="button"
+          class="modal-confirmar"
+          [class.modal-confirmar-aprobar]="accion === 'APROBAR'"
+          [class.modal-confirmar-rechazar]="accion === 'RECHAZAR'"
+          (click)="confirmarResolucion()">
+
+          @if (accion === 'APROBAR') {
+            Confirmar aprobación
+          } @else {
+            Confirmar rechazo
+          }
+
+        </button>
+
+      </div>
+
+    </div>
+
+  }
+
+</dialog>

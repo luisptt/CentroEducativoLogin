@@ -1,0 +1,49 @@
+<section aria-labelledby="titulo-expediente">
+  <h3 id="titulo-expediente">Expediente PDF</h3>
+
+  @if (ocupado()) { <p role="status">Procesando expediente…</p> }
+  @if (mensaje()) { <p role="status">{{ mensaje() }}</p> }
+  @if (error()) { <p role="alert">{{ error() }}</p> }
+
+  @if (versiones(); as historial) {
+    <ul>
+      @for (version of historial; track version.numeroVersion; let vigente = $first) {
+        <li>
+          <span>Versión {{ version.numeroVersion }}{{ vigente ? ' · Vigente' : '' }}</span>
+          <span>{{ fecha(version.cargadoEnUtc) }}</span>
+          <button type="button" [disabled]="ocupado()" (click)="descargar(version)">
+            Descargar {{ version.nombreArchivo }}
+            <span>(v{{ version.numeroVersion }})</span>
+          </button>
+          @if (version.motivoCambio) {
+            <p>Motivo del cambio · {{ version.motivoCambio }}</p>
+          }
+        </li>
+      } @empty {
+        <li>El expediente todavía no tiene un PDF.</li>
+      }
+    </ul>
+
+    @if (puedeEditar()) {
+      <form (ngSubmit)="guardar(pdf)">
+        <fieldset [disabled]="ocupado()">
+          <label>
+            Archivo PDF
+            <input #pdf type="file" accept=".pdf,application/pdf" (change)="seleccionar(pdf)">
+          </label>
+          @if (historial.length) {
+            <label>
+              Motivo del reemplazo
+              <textarea name="motivo" [(ngModel)]="motivo" maxlength="500" required></textarea>
+            </label>
+          }
+          <button type="submit" [disabled]="ocupado() || !archivo() || (historial.length > 0 && !motivo.trim())">
+            {{ historial.length ? 'Reemplazar PDF' : 'Cargar PDF' }}
+          </button>
+        </fieldset>
+      </form>
+    }
+  } @else if (!ocupado() && error()) {
+    <button type="button" (click)="actualizar()">Volver a consultar el expediente</button>
+  }
+</section>

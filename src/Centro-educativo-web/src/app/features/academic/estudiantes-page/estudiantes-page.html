@@ -1,0 +1,155 @@
+<main>
+  <a routerLink="/dashboard">Volver al panel</a>
+  <h1>Estudiantes y matrículas</h1>
+
+  @if (ocupado()) { <p role="status">Procesando…</p> }
+  @if (mensaje()) { <p role="status">{{ mensaje() }}</p> }
+  @if (error()) { <p role="alert">{{ error() }}</p> }
+
+  <form class="busqueda" (ngSubmit)="buscar()">
+    <label>CUI del estudiante
+      <input name="cui" inputmode="numeric" maxlength="13" pattern="[0-9]{13}"
+        [ngModel]="cui" (ngModelChange)="cambiarCui($event)" [disabled]="ocupado()" required>
+    </label>
+    <button type="submit" [disabled]="ocupado() || !cuiValido(cui)">Consultar</button>
+  </form>
+
+  <form class="formulario" (ngSubmit)="matricular()">
+    <h2>Registrar matrícula</h2>
+    <fieldset [disabled]="ocupado() || estudiante()?.activo === false">
+      <label>Nombres
+        <input name="nombres" [(ngModel)]="nombres" maxlength="200" [readOnly]="!!estudiante()" required>
+      </label>
+      <label>Apellidos
+        <input name="apellidos" [(ngModel)]="apellidos" maxlength="200" [readOnly]="!!estudiante()" required>
+      </label>
+      @if (!estudiante()) {
+        <label>Fecha de nacimiento
+          <span class="fecha">
+            <input type="date" name="nacimiento" [(ngModel)]="fechaNacimiento" [max]="hoy">
+            <span aria-hidden="true">{{ fechaVisible(fechaNacimiento) }} ▾</span>
+          </span>
+        </label>
+        <label>Código MINEDUC
+          <input name="mineduc" [(ngModel)]="codigoMineduc" maxlength="30">
+        </label>
+      }
+      <label>Ciclo, grado y sección
+        <select name="grupo" [ngModel]="grupoId" (ngModelChange)="cambiarGrupo($event)" required>
+          <option [ngValue]="null">Seleccionar grupo</option>
+          @for (grupo of grupos(); track grupo.grupoId) {
+            <option [ngValue]="grupo.grupoId">
+              {{ grupo.anio }} · {{ grupo.grado }} · {{ grupo.seccion }}{{ grupo.cicloActivo ? '' : ' · Ciclo inactivo' }}
+            </option>
+          }
+        </select>
+      </label>
+      @if (grupoSeleccionado(); as grupo) {
+        <label>Fecha de inscripción
+          <span class="fecha">
+            <input type="date" name="fechaInscripcion" [(ngModel)]="fechaInscripcion"
+              [min]="grupo.fechaInicio" [max]="grupo.fechaFin" required>
+            <span aria-hidden="true">{{ fechaVisible(fechaInscripcion) }} ▾</span>
+          </span>
+          <small>{{ fechaVisible(grupo.fechaInicio) }} al {{ fechaVisible(grupo.fechaFin) }}</small>
+        </label>
+      }
+      <button type="submit" [disabled]="!cuiValido(cui) || !grupoId || !fechaInscripcion">
+        Guardar matrícula
+      </button>
+    </fieldset>
+  </form>
+
+  @if (estudiante(); as alumno) {
+    <section>
+      <h2>{{ alumno.nombres }} {{ alumno.apellidos }}</h2>
+      <p>{{ alumno.activo ? 'Estudiante activo' : 'Estudiante inactivo' }}</p>
+      <h3>Matrículas</h3>
+      <ul>
+        @for (matricula of alumno.matriculas ?? []; track matricula.inscripcionEstudianteId) {
+          <li>
+            {{ matricula.anio }} · {{ matricula.grado }} · {{ matricula.seccion }}
+            · {{ fechaVisible(matricula.fechaInscripcion) }} · {{ matricula.estado }}
+          </li>
+        } @empty {
+          <li>Sin matrículas.</li>
+        }
+      </ul>
+      <h3>Encargados e historial de vigencia</h3>
+      <ul>
+        @for (vinculo of alumno.encargados ?? []; track vinculo.estudianteEncargadoId) {
+          <li>
+            {{ vinculo.encargado }} · {{ vinculo.parentesco }}{{ vinculo.esPrincipal ? ' · Principal' : '' }}
+            · Desde {{ fechaVisible(vinculo.vigenteDesde) }}
+            {{ vinculo.vigenteHasta ? 'hasta ' + fechaVisible(vinculo.vigenteHasta) : '· Vigente' }}
+          </li>
+        } @empty {
+          <li>Sin encargados vinculados.</li>
+        }
+      </ul>
+    </section>
+
+    @if (alumno.activo) {
+      <form class="formulario" (ngSubmit)="vincular()">
+        <h2>Vincular encargado</h2>
+        <p>Consulta el CUI del encargado antes de guardar el vínculo.</p>
+        <fieldset [disabled]="ocupado()">
+          <label>CUI del encargado
+            <input name="cuiEncargado" inputmode="numeric" maxlength="13" pattern="[0-9]{13}"
+              [ngModel]="cuiEncargado" (ngModelChange)="cambiarCuiEncargado($event)" required>
+          </label>
+          <button type="button" (click)="buscarEncargado()" [disabled]="!cuiValido(cuiEncargado)">
+            Consultar encargado
+          </button>
+          @if (encargado(); as encontrado) {
+            @if (encontrado.activo) {
+              <p role="status">Encargado registrado. Completa los datos del vínculo.</p>
+            } @else {
+              <p role="alert">El encargado está inactivo.</p>
+            }
+          }
+          @if (altaEncargado()) {
+            <p role="status">No se encontró un encargado con ese CUI. Completa sus datos para registrarlo.</p>
+          }
+          @if (encargado() || altaEncargado()) {
+          <label>Nombres
+            <input name="nombresEncargado" [(ngModel)]="nombresEncargado" [readOnly]="!!encargado()" maxlength="200" required>
+          </label>
+          <label>Apellidos
+            <input name="apellidosEncargado" [(ngModel)]="apellidosEncargado" [readOnly]="!!encargado()" maxlength="200" required>
+          </label>
+          <label>Teléfono
+            <input type="tel" name="telefono" [(ngModel)]="telefono" [readOnly]="!!encargado()" minlength="8" maxlength="20" required>
+          </label>
+          <label>Dirección
+            <input name="direccion" [(ngModel)]="direccion" [readOnly]="!!encargado()" maxlength="250">
+          </label>
+          }
+          @if (altaEncargado() || encargado()?.activo) {
+          <label>Parentesco
+            <select name="parentesco" [(ngModel)]="tipoParentescoId" required>
+              <option [ngValue]="null">Seleccionar parentesco</option>
+              @for (tipo of parentescos(); track tipo.tipoParentescoId) {
+                <option [ngValue]="tipo.tipoParentescoId">{{ tipo.nombre }}</option>
+              }
+            </select>
+          </label>
+          <label>Vigente desde
+            <span class="fecha">
+              <input type="date" name="vigenteDesde" [(ngModel)]="vigenteDesde" [max]="hoy" required>
+              <span aria-hidden="true">{{ fechaVisible(vigenteDesde) }} ▾</span>
+            </span>
+          </label>
+          <label class="opcion">
+            <input type="checkbox" name="principal" [(ngModel)]="esPrincipal">
+            Encargado principal
+          </label>
+          <button type="submit" [disabled]="!puedeVincular()">
+            Guardar vínculo
+          </button>
+          }
+        </fieldset>
+      </form>
+    }
+  }
+</main>

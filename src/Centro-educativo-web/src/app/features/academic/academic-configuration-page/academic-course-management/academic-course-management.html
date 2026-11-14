@@ -1,0 +1,165 @@
+<section class="acm">
+  <div class="acm-header">
+    <div>
+      <h2>Gestión de cursos de la clase</h2>
+      <p>
+        Consulta el catálogo, agrega cursos existentes
+        o registra un curso nuevo para esta clase.
+      </p>
+    </div>
+    <button type="button" class="acm-secondary"
+      (click)="reload()"
+      [disabled]="loading() || saving()">
+      Actualizar listado
+    </button>
+  </div>
+
+  @if (error()) {
+    <p class="acm-error" role="alert">{{ error() }}</p>
+  }
+
+  @if (success()) {
+    <p class="acm-success" role="status">{{ success() }}</p>
+  }
+
+  @if (loading()) {
+    <p>Cargando catálogo de cursos...</p>
+  }
+
+  @if (catalog(); as data) {
+    <p class="acm-summary">
+      Grado: <strong>{{ data.gradoNombre }}</strong>
+      · Cursos del catálogo: <strong>{{ data.cursos.length }}</strong>
+      · Asociaciones registradas: <strong>{{ assignedCount() }}</strong>
+    </p>
+
+    <div class="acm-list">
+      <table>
+        <thead>
+          <tr>
+            <th>Curso</th>
+            <th>Código</th>
+            <th>Estado en esta clase</th>
+            <th>Períodos/semana</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (course of data.cursos; track course.cursoId) {
+            <tr>
+              <td>{{ course.nombre }}</td>
+              <td><code>{{ course.codigo }}</code></td>
+              <td>
+                @if (course.yaAsignado && course.ofertaActiva) {
+                  <span class="acm-assigned">Asociado</span>
+                } @else if (course.yaAsignado) {
+                  <span>Oferta inactiva</span>
+                } @else {
+                  <span>Disponible</span>
+                }
+              </td>
+              <td>
+                {{ course.periodosSemanalesEsperados ?? '—' }}
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4">Este grado todavía no tiene cursos.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="acm-actions">
+      <button type="button"
+        (click)="chooseMode('existing')"
+        [disabled]="saving()">
+        {{ mode() === 'existing'
+          ? 'Cancelar asociación'
+          : 'Agregar curso existente' }}
+      </button>
+      <button type="button" class="acm-secondary"
+        (click)="chooseMode('new')"
+        [disabled]="saving()">
+        {{ mode() === 'new'
+          ? 'Cancelar creación'
+          : 'Crear curso nuevo' }}
+      </button>
+    </div>
+
+    @if (mode() === 'existing') {
+      <form class="acm-form" (submit)="saveExisting($event)">
+        <h3>Asociar curso del catálogo</h3>
+        <div class="acm-fields">
+          <label>
+            Curso disponible
+            <select required
+              [value]="selectedCourseId"
+              (change)="selectedCourseId = $any($event.target).value">
+              <option value="">Seleccionar curso</option>
+              @for (course of availableCourses(); track course.cursoId) {
+                <option [value]="course.cursoId">
+                  {{ course.nombre }}
+                </option>
+              }
+            </select>
+          </label>
+          <label>
+            Períodos semanales
+            <input type="number" required min="1" max="40" step="1"
+              placeholder="Ejemplo: 5"
+              [value]="existingPeriods"
+              (input)="existingPeriods = $any($event.target).value"/>
+          </label>
+        </div>
+
+        <p>
+          Se reutilizará el curso del catálogo y se creará
+          una asociación exclusiva para esta clase.
+        </p>
+
+        <button type="submit"
+          [disabled]="saving() || loading() || availableCourses().length === 0">
+          {{ saving() ? 'Guardando...' : 'Asociar curso' }}
+        </button>
+      </form>
+    }
+
+    @if (mode() === 'new') {
+      <form class="acm-form" (submit)="saveNew($event)">
+        <h3>Crear y agregar curso</h3>
+        <div class="acm-fields">
+          <label>
+            Código del curso
+            <input type="text" required maxlength="30"
+              placeholder="Ejemplo: BAS1-NUEVO"
+              [value]="newCode"
+              (input)="newCode = $any($event.target).value"/>
+          </label>
+          <label>
+            Nombre del curso
+            <input type="text" required maxlength="120"
+              placeholder="Nombre"
+              [value]="newName"
+              (input)="newName = $any($event.target).value"/>
+          </label>
+          <label>
+            Períodos semanales
+            <input type="number" required min="1" max="40" step="1"
+              [value]="newPeriods"
+              (input)="newPeriods = $any($event.target).value"/>
+          </label>
+        </div>
+
+        <p>
+          El nuevo curso se registrará en el catálogo de este grado
+          y se asociará a la clase seleccionada.
+        </p>
+
+        <button type="submit" [disabled]="saving() || loading()">
+          {{ saving() ? 'Guardando...' : 'Crear y asociar curso' }}
+        </button>
+      </form>
+    }
+  }
+</section>

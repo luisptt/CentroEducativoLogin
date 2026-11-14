@@ -1,4 +1,4 @@
-﻿<section class="academic-page">
+<section class="academic-page">
 
   <header class="page-heading">
     <div>
@@ -28,6 +28,83 @@
   <!-- CICLOS ESCOLARES -->
 
   <section class="academic-section">
+      @if (canCreateCycle()) {
+        <div class="cycle-manager">
+
+          <button
+            type="button"
+            class="cycle-create-button"
+            (click)="toggleNewCycle()">
+            {{ showCreateCycle()
+              ? 'Cancelar'
+              : 'Crear ciclo escolar' }}
+          </button>
+
+          @if (cycleCreationSuccess()) {
+            <p class="cycle-create-success" role="status">
+              {{ cycleCreationSuccess() }}
+            </p>
+          }
+
+          @if (cycleCreationError()) {
+            <p class="cycle-create-error" role="alert">
+              {{ cycleCreationError() }}
+            </p>
+          }
+
+          @if (showCreateCycle()) {
+            <form
+              class="cycle-create-form"
+              (submit)="submitNewCycle($event)">
+
+              <h3>Nuevo ciclo escolar</h3>
+
+              <div class="cycle-create-fields">
+
+                <label>
+                  Año escolar
+                  <input
+                    type="number"
+                    min="2000"
+                    max="2100"
+                    required
+                    [value]="newCycleYear()"
+                    (input)="newCycleYear.set(
+                      $any($event.target).value
+                    )"/>
+                </label>
+
+                <label>
+                  Fecha de inicio
+                  <app-academic-date-picker [value]="newCycleStart()" [required]="true" (valueChange)="newCycleStart.set($event)"></app-academic-date-picker>
+                </label>
+
+                <label>
+                  Fecha de finalización
+                  <app-academic-date-picker [value]="newCycleEnd()" [required]="true" (valueChange)="newCycleEnd.set($event)"></app-academic-date-picker>
+                </label>
+
+              </div>
+
+              <p class="cycle-create-note">
+                El ciclo nuevo se creará inactivo.
+                No se modificará el ciclo actual.
+              </p>
+
+              <button
+                type="submit"
+                class="cycle-create-button"
+                [disabled]="creatingCycle()">
+                {{ creatingCycle()
+                  ? 'Guardando...'
+                  : 'Guardar ciclo escolar' }}
+              </button>
+
+            </form>
+          }
+        </div>
+      }
+
 
     <div class="section-heading">
       <h2>
@@ -77,7 +154,7 @@
 
             @else {
               <span class="inactive-badge">
-                Cerrado
+                Inactivo
               </span>
             }
 
@@ -102,6 +179,153 @@
   @if (selectedCycle()) {
 
     <section class="academic-section">
+      @if (canCreateCycle()) {
+        <div class="group-create-manager">
+
+          <button
+            type="button"
+            class="group-create-toggle"
+            (click)="toggleCreateGroup()">
+            {{ showCreateGroup()
+              ? 'Cancelar'
+              : 'Crear clase' }}
+          </button>
+
+          @if (groupCreationSuccess()) {
+            <p
+              class="group-create-success"
+              role="status">
+              {{ groupCreationSuccess() }}
+            </p>
+          }
+
+          @if (groupCreationError()) {
+            <p
+              class="group-create-error"
+              role="alert">
+              {{ groupCreationError() }}
+            </p>
+          }
+
+          @if (showCreateGroup()) {
+            <form
+              class="group-create-form"
+              (submit)="submitNewGroup($event)">
+
+              <h3>
+                Nueva clase para el ciclo
+                {{ selectedCycle()?.anio }}
+              </h3>
+
+              @if (loadingGroupCatalogs()) {
+                <p>Cargando grados y secciones...</p>
+              }
+
+              @if (groupCatalogError()) {
+                <p class="group-create-error">
+                  {{ groupCatalogError() }}
+                </p>
+              }
+
+              <div class="group-create-fields">
+
+                <label>
+                  Grado
+
+                  <select
+                    required
+                    [value]="newGroupGradeId()"
+                    [disabled]="loadingGroupCatalogs()"
+                    (change)="newGroupGradeId.set(
+                      $any($event.target).value
+                    )">
+
+                    <option value="">
+                      Seleccionar grado
+                    </option>
+
+                    @for (
+                      grade of availableGrades();
+                      track grade.gradoId
+                    ) {
+                      <option [value]="grade.gradoId">
+                        {{ grade.nombre }}
+                        — {{ grade.nivelEducativo }}
+                      </option>
+                    }
+
+                  </select>
+                </label>
+
+                <label>
+                  Sección
+
+                  <select
+                    required
+                    [value]="newGroupSectionId()"
+                    [disabled]="loadingGroupCatalogs()"
+                    (change)="newGroupSectionId.set(
+                      $any($event.target).value
+                    )">
+
+                    <option value="">
+                      Seleccionar sección
+                    </option>
+
+                    @for (
+                      section of availableSections();
+                      track section.seccionId
+                    ) {
+                      <option [value]="section.seccionId">
+                        {{ section.nombre }}
+                      </option>
+                    }
+
+                  </select>
+                </label>
+
+                <label>
+                  Cupo (opcional)
+
+                  <input
+                    type="number"
+                    min="1"
+                    max="32767"
+                    step="1"
+                    placeholder="Ejemplo: 35"
+                    [value]="newGroupCapacity()"
+                    (input)="newGroupCapacity.set(
+                      $any($event.target).value
+                    )"/>
+                </label>
+
+              </div>
+
+              <p>
+                Se utilizará el grado y la sección
+                existentes. No se duplicarán
+                los catálogos académicos.
+              </p>
+
+              <button
+                type="submit"
+                class="group-create-toggle"
+                [disabled]="
+                  creatingGroup() ||
+                  loadingGroupCatalogs() ||
+                  !!groupCatalogError()
+                ">
+                {{ creatingGroup()
+                  ? 'Guardando clase...'
+                  : 'Guardar clase' }}
+              </button>
+
+            </form>
+          }
+
+        </div>
+      }
+
 
       <div class="section-heading">
         <h2>
@@ -171,7 +395,14 @@
 
   }
 
-  <!-- CURSOS Y ASIGNACIÓN DOCENTE -->
+  
+@if (selectedGroup(); as group) {
+  <app-academic-course-management
+    [groupId]="group.gradoSeccionCicloId"
+    (coursesChanged)="selectGroup(group)">
+  </app-academic-course-management>
+}
+<!-- CURSOS Y ASIGNACIÓN DOCENTE -->
 
 @if (selectedGroup()) {
 
@@ -262,15 +493,7 @@
               Vigencia de la asignación
             </label>
 
-            <input
-              id="assignment-date"
-              type="date"
-              [value]="assignmentDate()"
-              [min]="selectedCycle()?.fechaInicio"
-              [max]="selectedCycle()?.fechaFin"
-              (change)="
-                setAssignmentDate($event)
-              " />
+            <app-academic-date-picker inputId="assignment-date" [value]="assignmentDate()" [min]="selectedCycle()?.fechaInicio ?? ''" [max]="selectedCycle()?.fechaFin ?? ''" (valueChange)="onAssignmentDateSelected($event)"></app-academic-date-picker>
 
             <small>
               Debe estar dentro del ciclo
@@ -559,6 +782,29 @@
     <section
       class="academic-section schedule-section">
 
+      @if (selectedGroup(); as draftGroup) {
+  <app-academic-schedule-draft
+    [groupId]="draftGroup.gradoSeccionCicloId"
+    [templateId]="
+      draftGroup.gradoCodigo.startsWith('INI-') ||
+      draftGroup.gradoCodigo.startsWith('PRE-')
+        ? 2
+        : 1
+    "
+    [hasSchedule]="schedule() !== null"
+    [loadingSchedule]="loadingSchedule()"
+    (draftCreated)="refreshAcademicScheduleAfterDraft()">
+  </app-academic-schedule-draft>
+}
+      
+@if (schedule(); as editableSchedule) {
+  <app-academic-schedule-slot-editor
+    [schedule]="editableSchedule"
+    [courses]="courses()"
+    [canEdit]="canCreateCycle()"
+    (slotSaved)="refreshAcademicScheduleAfterDraft()">
+  </app-academic-schedule-slot-editor>
+}
       <div class="schedule-heading">
 
         <div class="section-heading">
@@ -676,22 +922,7 @@
                 Inicio de vigencia
               </label>
 
-              <input
-                id="publication-date"
-                type="date"
-                [value]="publicationDate()"
-                [min]="
-                  selectedCycle()?.fechaInicio
-                "
-                [max]="
-                  selectedCycle()?.fechaFin
-                "
-                [disabled]="
-                  publishingSchedule()
-                "
-                (change)="
-                  setPublicationDate($event)
-                " />
+              <app-academic-date-picker inputId="publication-date" [value]="publicationDate()" [min]="selectedCycle()?.fechaInicio ?? ''" [max]="selectedCycle()?.fechaFin ?? ''" [disabled]="publishingSchedule()" (valueChange)="onPublicationDateSelected($event)"></app-academic-date-picker>
 
               <button
                 type="button"

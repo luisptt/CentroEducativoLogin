@@ -1,0 +1,262 @@
+﻿<section class="history-page">
+
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">Gestión académica</p>
+      <h1>Historial de correcciones</h1>
+      <p class="intro">
+        Consulta las solicitudes de corrección de asistencia,
+        sus estados y los motivos de resolución.
+      </p>
+    </div>
+  </header>
+
+  <section class="panel">
+
+    <div class="toolbar">
+
+      <div class="filter-group">
+        <label for="estado-historial">
+          Estado de solicitud
+        </label>
+
+        <select
+          id="estado-historial"
+          [ngModel]="filtro()"
+          (ngModelChange)="cambiarFiltro($event)"
+          [disabled]="cargandoLista()">
+
+          @for (opcion of filtros; track opcion.valor) {
+            <option [ngValue]="opcion.valor">
+              {{ opcion.texto }}
+            </option>
+          }
+
+        </select>
+      </div>
+
+      <div class="toolbar-actions">
+
+        <span class="total">
+          Registros: {{ total() }}
+        </span>
+
+        <button
+          type="button"
+          class="secondary-button"
+          [disabled]="cargandoLista()"
+          (click)="cargarHistorial()">
+          Actualizar
+        </button>
+
+      </div>
+    </div>
+
+    @if (errorLista()) {
+      <div class="alert error" role="alert">
+        {{ errorLista() }}
+      </div>
+    }
+
+    @if (cargandoLista()) {
+      <p class="empty-message">
+        Cargando solicitudes de corrección...
+      </p>
+    } @else if (registros().length === 0 && !errorLista()) {
+      <p class="empty-message">
+        No se encontraron solicitudes para el filtro seleccionado.
+      </p>
+    } @else if (registros().length > 0) {
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Solicitud</th>
+              <th>Fecha</th>
+              <th>Estudiante</th>
+              <th>Maestro</th>
+              <th>Estado solicitado</th>
+              <th>Situación</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            @for (item of registros(); track item.solicitudId) {
+
+              <tr>
+                <td class="identifier">
+                  #{{ item.solicitudId }}
+                </td>
+
+                <td>
+                  {{ formatearFecha(item.fecha) }}
+                </td>
+
+                <td>
+                  {{ item.estudiante }}
+                </td>
+
+                <td>
+                  {{ item.maestro }}
+                </td>
+
+                <td>
+                  <div class="state-change">
+                    <span>{{ item.estadoActual }}</span>
+                    <span aria-hidden="true">→</span>
+                    <strong>{{ item.estadoSolicitado }}</strong>
+                  </div>
+                </td>
+
+                <td>
+                  <span
+                    class="status"
+                    [class.pending]="item.estadoSolicitud === 'PENDIENTE'"
+                    [class.approved]="item.estadoSolicitud === 'APROBADA'"
+                    [class.rejected]="item.estadoSolicitud === 'RECHAZADA'">
+                    {{ item.estadoSolicitud }}
+                  </span>
+                </td>
+
+                <td>
+                  <button
+                    type="button"
+                    class="link-button"
+                    [disabled]="cargandoDetalle()"
+                    (click)="abrirDetalle(item)">
+                    Ver detalle
+                  </button>
+                </td>
+              </tr>
+
+            }
+
+          </tbody>
+        </table>
+      </div>
+    }
+
+    <p class="helper">
+      Se muestran hasta 100 solicitudes recientes.
+      Las fechas y horas de resolución se presentan
+      en horario de Guatemala.
+    </p>
+
+  </section>
+
+  @if (cargandoDetalle()) {
+    <section class="panel" aria-live="polite">
+      <p>Cargando detalle de la solicitud...</p>
+    </section>
+  }
+
+  @if (errorDetalle()) {
+    <div class="alert error" role="alert">
+      {{ errorDetalle() }}
+    </div>
+  }
+
+  @if (detalle(); as item) {
+
+    <section class="panel detail-panel">
+
+      <div class="detail-heading">
+        <div>
+          <p class="eyebrow">Detalle de la solicitud</p>
+          <h2>Corrección #{{ item.solicitudId }}</h2>
+        </div>
+
+        <button
+          type="button"
+          class="secondary-button"
+          (click)="cerrarDetalle()">
+          Cerrar
+        </button>
+      </div>
+
+      <div class="detail-grid">
+
+        <div>
+          <span class="field-label">Estudiante</span>
+          <strong>{{ item.estudiante }}</strong>
+        </div>
+
+        <div>
+          <span class="field-label">Código MINEDUC</span>
+          <strong>{{ item.codigoMineduc || 'No disponible' }}</strong>
+        </div>
+
+        <div>
+          <span class="field-label">Maestro solicitante</span>
+          <strong>{{ item.maestro }}</strong>
+        </div>
+
+        <div>
+          <span class="field-label">Fecha de asistencia</span>
+          <strong>{{ formatearFecha(item.fecha) }}</strong>
+        </div>
+
+        <div>
+          <span class="field-label">Estado anterior</span>
+          <strong>{{ item.estadoActual }}</strong>
+        </div>
+
+        <div>
+          <span class="field-label">Estado solicitado</span>
+          <strong>{{ item.estadoSolicitado }}</strong>
+        </div>
+
+        <div>
+          <span class="field-label">Estado de la solicitud</span>
+          <strong>{{ item.estadoSolicitud }}</strong>
+        </div>
+
+        <div>
+          <span class="field-label">Estado oficial vigente</span>
+          <strong>{{ item.estadoOficialVigente || 'No disponible' }}</strong>
+        </div>
+
+        <div>
+          <span class="field-label">Solicitado el</span>
+          <strong>{{ formatearFechaHora(item.solicitadoEnUtc) }}</strong>
+        </div>
+
+        <div>
+          <span class="field-label">Resuelto el</span>
+          <strong>{{ formatearFechaHora(item.resueltoEnUtc) }}</strong>
+        </div>
+
+        <div>
+          <span class="field-label">Resuelto por</span>
+          <strong>{{ item.resueltoPor || 'Pendiente' }}</strong>
+        </div>
+
+      </div>
+
+      <div class="notes">
+        <h3>Motivo de solicitud</h3>
+        <p>{{ item.motivo }}</p>
+      </div>
+
+      <div class="notes">
+        <h3>Observación solicitada</h3>
+        <p>
+          {{ item.observacionSolicitada || 'Sin observación' }}
+        </p>
+      </div>
+
+      <div class="notes">
+        <h3>Comentario de resolución</h3>
+        <p>
+          {{ item.comentarioResolucion || 'Sin comentario de resolución' }}
+        </p>
+      </div>
+
+    </section>
+
+  }
+
+</section>
