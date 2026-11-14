@@ -261,6 +261,27 @@ public sealed class UserRegistrationService
                                 MapIdentityErrors(roleResult)));
                     }
 
+                    if (role == ApplicationRoles.Teacher &&
+                        _dbContext.Database.IsSqlServer())
+                    {
+                        var fechaIngreso = createdAtUtc.ToOffset(TimeSpan.FromHours(-6)).Date;
+                        var codigoPersonal = "DOC-" + user.Id.ToString("N")[..26];
+
+                        await _dbContext.Database.ExecuteSqlInterpolatedAsync($"""
+                            INSERT dbo.PersonalInstitucional
+                                (UsuarioId, CodigoPersonal, CargoId, FechaIngreso, FechaEgreso, Activo)
+                            SELECT {user.Id}, {codigoPersonal}, CargoId, {fechaIngreso}, NULL, 1
+                            FROM dbo.Cargo
+                            WHERE Codigo = 'DOCENTE' AND Activo = 1;
+
+                            IF @@ROWCOUNT <> 1
+                                THROW 51010, N'No hay un cargo DOCENTE activo para completar el alta.', 1;
+
+                            INSERT dbo.Docente (PersonalId)
+                            VALUES (CONVERT(bigint, SCOPE_IDENTITY()));
+                            """, cancellationToken);
+                    }
+
                     var userDocument = new UserDocument
                     {
                         Id = Guid.NewGuid(),
