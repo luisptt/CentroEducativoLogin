@@ -396,11 +396,13 @@
   }
 
   
-@if (selectedGroup(); as group) {
-  <app-academic-course-management
-    [groupId]="group.gradoSeccionCicloId"
-    (coursesChanged)="selectGroup(group)">
-  </app-academic-course-management>
+@if (canCreateCycle() && selectedAcademicView() === 'courses') {
+  @if (selectedGroup(); as group) {
+    <app-academic-course-management
+      [groupId]="group.gradoSeccionCicloId"
+      (coursesChanged)="selectGroup(group)">
+    </app-academic-course-management>
+  }
 }
 <!-- CURSOS Y ASIGNACIÓN DOCENTE -->
 
@@ -896,6 +898,7 @@
       ) {
 
                 @if (
+          canPublishSchedules() &&
           currentSchedule.header.estado ===
           'BORRADOR'
         ) {

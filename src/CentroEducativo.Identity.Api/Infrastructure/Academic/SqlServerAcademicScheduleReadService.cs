@@ -1,4 +1,4 @@
-﻿using System.Data;
+using System.Data;
 using CentroEducativo.Identity.Api.Application.Abstractions.Academic;
 using CentroEducativo.Identity.Api.Application.Academic;
 using Microsoft.Data.SqlClient;
@@ -228,10 +228,11 @@ public sealed class SqlServerAcademicScheduleReadService
                 CASE
                     WHEN adc.DocenteId IS NULL
                         THEN NULL
-                    ELSE CONCAT(
+                    WHEN p.PersonaId IS NOT NULL THEN CONCAT(
                         p.Nombres,
-                        ' ',
+                        N' ',
                         p.Apellidos)
+                    ELSE u.UserName
                 END AS DocenteNombre
             FROM dbo.HorarioCurso hc
 

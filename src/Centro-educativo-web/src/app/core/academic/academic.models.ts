@@ -151,4 +151,5 @@ export interface CreateAcademicCycleRequest {
 
 export interface AcademicCapabilities {
   readonly canCreateCycles: boolean;
+  readonly canPublishSchedules: boolean;
 }

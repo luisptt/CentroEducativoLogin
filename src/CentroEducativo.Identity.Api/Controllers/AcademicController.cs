@@ -45,7 +45,8 @@ public sealed class AcademicController
         return Ok(new
         {
             canCreateCycles =
-                User.IsInRole(ApplicationRoles.Director)
+                User.IsInRole(ApplicationRoles.Director),
+            canPublishSchedules = User.IsInRole(ApplicationRoles.Administrator)
         });
     }
     [HttpGet("cycles")]
@@ -153,7 +154,7 @@ public sealed class AcademicController
         return Ok(schedule);
     }
 
-    [Authorize(Roles = ApplicationRoles.Administrator)]
+    [Authorize(Roles = ApplicationRoles.Administrator + "," + ApplicationRoles.Director)]
     [HttpPut(
         "course-offers/{ofertaCursoId:long}/teacher-assignment")]
     [ProducesResponseType(

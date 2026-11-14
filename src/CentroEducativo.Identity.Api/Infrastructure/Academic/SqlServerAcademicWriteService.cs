@@ -95,9 +95,12 @@ public sealed class SqlServerAcademicWriteService
                             return;
                         }
 
+                        var hoyGuatemala = DateOnly.FromDateTime(DateTime.UtcNow.AddHours(-6));
+                        var cicloFuturo = offer.FechaInicio > hoyGuatemala;
+
                         if (!offer.OfertaActiva
                             || !offer.GrupoActivo
-                            || !offer.CicloActivo)
+                            || (!offer.CicloActivo && !cicloFuturo))
                         {
                             await transaction.RollbackAsync(
                                 cancellationToken);
@@ -105,7 +108,7 @@ public sealed class SqlServerAcademicWriteService
                             finalResult =
                                 AssignTeacherResult.Failure(
                                     "Offer.Inactive",
-                                    "La oferta, grupo o ciclo no está activo.");
+                                    "La oferta y el grupo deben estar activos, y el ciclo debe estar activo o ser futuro.");
 
                             return;
                         }

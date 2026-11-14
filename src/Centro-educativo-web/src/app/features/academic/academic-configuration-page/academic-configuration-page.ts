@@ -54,6 +54,7 @@ export class AcademicConfigurationPage
     signal<'courses' | 'schedule'>('courses');
 
   readonly canCreateCycle = signal(false);
+  readonly canPublishSchedules = signal(false);
   readonly showCreateCycle = signal(false);
   readonly creatingCycle = signal(false);
 
@@ -363,6 +364,10 @@ export class AcademicConfigurationPage
   }
 
   publishSchedule(): void {
+    if (!this.canPublishSchedules()) {
+      return;
+    }
+
     const currentSchedule =
       this.schedule();
 
@@ -563,9 +568,11 @@ export class AcademicConfigurationPage
         this.canCreateCycle.set(
           capabilities.canCreateCycles
         );
+        this.canPublishSchedules.set(capabilities.canPublishSchedules === true);
       },
       error: () => {
         this.canCreateCycle.set(false);
+        this.canPublishSchedules.set(false);
       }
     });
   }
